@@ -1,0 +1,219 @@
+// Livo database. Paste into https://dbdiagram.io
+// Source of truth: server/prisma/schema.prisma
+
+Enum Role {
+  ADMIN
+  ORGANIZATION
+  VOLUNTEER
+}
+
+Enum OrganizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+Enum TaskStatus {
+  PUBLISHED
+  CANCELLED
+  SUSPENDED
+}
+
+Enum TaskCategory {
+  FOOD
+  EDUCATION
+  HEALTH
+  ENVIRONMENT
+  ELDERLY
+  OTHER
+}
+
+Enum QuestionType {
+  SHORT_TEXT
+  YES_NO
+  CHOICE
+}
+
+Enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  CANCELLED
+}
+
+Enum BadgeCode {
+  FIRST_STEP
+  COMMITTED_VOLUNTEER
+  COMMUNITY_HERO
+  BIG_HEART
+  FRIEND_OF_MANY
+}
+
+Enum NotificationType {
+  APPLICATION_RECEIVED
+  APPLICATION_ACCEPTED
+  APPLICATION_REJECTED
+  APPLICATION_WITHDRAWN
+  TASK_CANCELLED
+  TASK_SUSPENDED
+  ATTENDANCE_RECORDED
+  BADGE_AWARDED
+  ORGANIZATION_PENDING
+  ORGANIZATION_APPROVED
+  ORGANIZATION_REJECTED
+  ORGANIZATION_SUSPENDED
+}
+
+Table User {
+  id text [pk]
+  email text [not null, unique]
+  passwordHash text [not null]
+  role Role [not null]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Volunteer {
+  id text [pk]
+  userId text [not null, unique]
+  name text [not null]
+  phone text [not null]
+  bio text
+  skills "text[]"
+  photoKey text
+  address text [not null]
+  lat float [not null]
+  lng float [not null]
+  placeId text
+}
+
+Table Organization {
+  id text [pk]
+  userId text [not null, unique]
+  name text [not null]
+  phone text [not null]
+  description text [not null]
+  licenseNumber text [not null]
+  licenseFileKey text
+  logoKey text
+  websiteUrl text
+  address text [not null]
+  lat float [not null]
+  lng float [not null]
+  placeId text
+  status OrganizationStatus [not null, default: 'PENDING']
+  statusReason text
+  createdAt timestamp [not null, default: `now()`]
+
+  indexes {
+    status
+  }
+}
+
+Table Task {
+  id text [pk]
+  organizationId text [not null]
+  title text [not null]
+  description text [not null]
+  category TaskCategory [not null]
+  extraInfo text [note: 'Source for the inquiry assistant']
+  address text [not null]
+  lat float [not null]
+  lng float [not null]
+  placeId text
+  startsAt timestamp [not null]
+  endsAt timestamp [not null]
+  seats int [not null]
+  status TaskStatus [not null, default: 'PUBLISHED']
+  statusReason text
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+
+  indexes {
+    organizationId
+    (status, startsAt)
+  }
+}
+
+Table TaskQuestion {
+  id text [pk]
+  taskId text [not null]
+  text text [not null]
+  type QuestionType [not null]
+  options "text[]" [note: 'Only for CHOICE']
+  required boolean [not null, default: false]
+  position int [not null]
+
+  indexes {
+    (taskId, position) [unique]
+  }
+}
+
+Table Application {
+  id text [pk]
+  taskId text [not null]
+  volunteerId text [not null]
+  status ApplicationStatus [not null, default: 'PENDING']
+  rejectionReason text
+  qrToken text [unique, note: 'Set when accepted']
+  shortCode text
+  attendedAt timestamp [note: 'Set only by QR or short code']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+
+  indexes {
+    (taskId, volunteerId) [unique]
+    (taskId, shortCode) [unique]
+    (volunteerId, status)
+  }
+}
+
+Table Answer {
+  id text [pk]
+  applicationId text [not null]
+  questionId text [not null]
+  value text [not null]
+
+  indexes {
+    (applicationId, questionId) [unique]
+  }
+}
+
+Table VolunteerBadge {
+  id text [pk]
+  volunteerId text [not null]
+  badge BadgeCode [not null]
+  awardedAt timestamp [not null, default: `now()`]
+  seenAt timestamp
+
+  indexes {
+    (volunteerId, badge) [unique]
+  }
+}
+
+Table Notification {
+  id text [pk]
+  userId text [not null]
+  type NotificationType [not null]
+  message text [not null]
+  link text
+  readAt timestamp
+  createdAt timestamp [not null, default: `now()`]
+
+  indexes {
+    (userId, readAt)
+  }
+}
+
+// "-" is one to one, ">" is many to one
+Ref: Volunteer.userId - User.id [delete: cascade]
+Ref: Organization.userId - User.id [delete: cascade]
+Ref: Notification.userId > User.id [delete: cascade]
+Ref: Task.organizationId > Organization.id [delete: cascade]
+Ref: TaskQuestion.taskId > Task.id [delete: cascade]
+Ref: Application.taskId > Task.id [delete: restrict]
+Ref: Application.volunteerId > Volunteer.id [delete: cascade]
+Ref: Answer.applicationId > Application.id [delete: cascade]
+Ref: Answer.questionId > TaskQuestion.id [delete: cascade]
+Ref: VolunteerBadge.volunteerId > Volunteer.id [delete: cascade]

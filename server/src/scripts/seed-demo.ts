@@ -3,6 +3,7 @@
 //
 //   npm run seed:demo -w server                 create (fails if demo data exists)
 //   npm run seed:demo -w server -- --reset      delete demo data, create it again
+//   npm run seed:demo -w server -- --add        add only the accounts still missing
 //   npm run seed:demo -w server -- --no-images  without logos and portraits
 //   npm run seed:demo -w server -- --images     only attach logos and portraits
 //
@@ -33,8 +34,21 @@ const places = {
   beitHanina: place('Beit Hanina, Jerusalem', 31.8296, 35.2196),
   bethlehem: place('Manger Square, Bethlehem', 31.7043, 35.2075),
   nablus: place('Martyrs Square, Nablus', 32.2211, 35.2607),
+  kadikoy: place('Kadıköy Square, Istanbul', 40.9905, 29.0233),
+  moda: place('Moda Coast, Kadıköy, Istanbul', 40.9795, 29.0252),
+  uskudar: place('Üsküdar Square, Istanbul', 41.0266, 29.0155),
+  fatih: place('Fevzi Paşa Street, Fatih, Istanbul', 41.0191, 28.9473),
+  sultanahmet: place('Sultanahmet Square, Istanbul', 41.0058, 28.9768),
+  balat: place('Vodina Street, Balat, Istanbul', 41.0299, 28.9488),
+  sisli: place('Halaskargazi Street, Şişli, Istanbul', 41.0546, 28.9877),
+  macka: place('Maçka Park, Şişli, Istanbul', 41.0449, 28.9932),
+  besiktas: place('Beşiktaş Square, Istanbul', 41.0430, 29.0061),
 }
 type PlaceKey = keyof typeof places
+
+const inIstanbul = (key: PlaceKey) => places[key].address.endsWith('Istanbul')
+const phone = (key: PlaceKey, group: string, i: number) =>
+  `${inIstanbul(key) ? '+90 555 000' : '+970 59 000'} ${group}${String(i).padStart(2, '0')}`
 
 const organizations = [
   { key: 'zad', name: 'Zad Humanitarian Organization', at: 'ersal', about: 'We collect, pack and deliver food so that no family in our neighbourhoods goes without a meal.' },
@@ -45,6 +59,9 @@ const organizations = [
   { key: 'istijaba', name: 'Istijaba Emergency Response Team', at: 'manara', about: 'Trained volunteers supporting health days, mobile clinics and emergencies.' },
   { key: 'amal', name: 'Amal Child Welfare & Psychological Support', at: 'bethlehem', about: 'Safe, joyful activities and psychological support for children.' },
   { key: 'jusoor', name: 'Jusoor Community Initiative', at: 'nablus', about: 'A new initiative connecting neighbours with local community projects.', pending: true },
+  { key: 'kopru', name: 'Köprü Community Volunteers', at: 'uskudar', about: 'We build bridges between neighbours in Istanbul: learning support, visits and winter help.' },
+  { key: 'sofra', name: 'Sofra Food Sharing', at: 'fatih', about: 'Sharing a table with everyone: we sort donations, cook and serve warm meals.' },
+  { key: 'yesil', name: 'Yeşil Adım Green Youth', at: 'besiktas', about: 'Young volunteers planting, cleaning and caring for the green corners of Istanbul.' },
 ] as const
 
 const volunteers = [
@@ -58,6 +75,10 @@ const volunteers = [
   { key: 'hala', name: 'Hala Mansour', at: 'beitHanina', bio: 'Pharmacist.', skills: ['Health', 'First aid'] },
   { key: 'tariq', name: 'Tariq Jaber', at: 'bethlehem', bio: 'Photographer and hiker.', skills: ['Photography', 'Planting'] },
   { key: 'rania', name: 'Rania Shaheen', at: 'nablus', bio: 'Accountant by day, volunteer on Saturdays.', skills: ['Data entry', 'Organizing'] },
+  { key: 'elif', name: 'Elif Yılmaz', at: 'kadikoy', bio: 'University student in Kadıköy.', skills: ['Tutoring', 'Turkish', 'English'] },
+  { key: 'mert', name: 'Mert Demir', at: 'besiktas', bio: 'Weekend volunteer who loves the outdoors.', skills: ['Logistics', 'Planting'] },
+  { key: 'zeynep', name: 'Zeynep Kaya', at: 'uskudar', bio: 'Psychology graduate.', skills: ['Elderly care', 'Child activities'] },
+  { key: 'emre', name: 'Emre Şahin', at: 'fatih', bio: 'Engineer with free evenings.', skills: ['Driving', 'Organizing'] },
 ] as const
 
 type VolunteerKey = (typeof volunteers)[number]['key']
@@ -135,23 +156,50 @@ const tasks: DemoTask[] = [
     about: 'Read stories and play games in a safe space for children.', info: closed, people: {} },
   { org: 'athar', title: 'Neighbourhood clean-up walk', category: 'ENVIRONMENT', at: 'tireh', day: 20, hour: 9, hours: 2, seats: 20,
     about: 'Walk the neighbourhood with us and leave it cleaner than we found it.', info: gloves, people: {} },
+
+  // Istanbul
+  past('sofra', 'Pack food parcels for families', 'FOOD', 'fatih', -12, 10, 3, { elif: 'attended', mert: 'attended', zeynep: 'absent' }),
+  past('yesil', 'Plant trees in Maçka Park', 'ENVIRONMENT', 'macka', -8, 10, 3, { elif: 'attended', mert: 'attended', emre: 'attended' }),
+  past('kopru', 'Tea visit with elderly neighbours', 'ELDERLY', 'uskudar', -4, 15, 2, { elif: 'attended', zeynep: 'attended' }),
+  { org: 'sofra', title: 'Hot meals in Kadıköy square', category: 'FOOD', at: 'kadikoy', day: 1, hour: 17, hours: 2, seats: 12,
+    about: 'Serve warm meals from our shared table and help tidy up afterwards.', info: gloves,
+    people: { mert: 'accepted', elif: 'accepted', emre: 'pending' } },
+  { org: 'kopru', title: 'Homework help for newcomer children', category: 'EDUCATION', at: 'uskudar', day: 2, hour: 14, hours: 2, seats: 6, questions: [experience],
+    about: 'Help children with homework in a small, friendly group.', info: 'Materials are prepared. Turkish, Arabic or English are all useful.',
+    people: { zeynep: 'accepted', elif: 'pending' } },
+  { org: 'yesil', title: 'Moda coast clean-up and planting', category: 'ENVIRONMENT', at: 'moda', day: 3, hour: 10, hours: 2, seats: 20,
+    about: 'Clean the shoreline with us and plant new greenery along the path.', info: gloves,
+    people: { emre: 'accepted', mert: 'pending' } },
+  { org: 'sofra', title: 'Sort donations at the Fatih warehouse', category: 'FOOD', at: 'fatih', day: 5, hour: 12, hours: 3, seats: 10,
+    about: 'Sort donated food, check dates and prepare boxes for the week.', info: closed,
+    people: { emre: 'pending' } },
+  { org: 'kopru', title: 'Winter blanket night in Sultanahmet', category: 'OTHER', at: 'sultanahmet', day: 7, hour: 19, hours: 2, seats: 8, questions: [car],
+    about: 'Hand out blankets and warm drinks with our evening team.', info: 'Dress warmly. Drivers are very welcome.',
+    people: { mert: 'accepted' } },
+  { org: 'yesil', title: 'Paint a school classroom in Balat', category: 'OTHER', at: 'balat', day: 10, hour: 10, hours: 4, seats: 8,
+    about: 'Give a neighbourhood classroom a fresh coat of paint.', info: 'Wear clothes that may get paint on them. Lunch is provided.',
+    people: { zeynep: 'pending' } },
+  { org: 'kopru', title: 'Grocery delivery to elderly homes', category: 'ELDERLY', at: 'sisli', day: 13, hour: 11, hours: 2, seats: 5,
+    about: 'Deliver grocery bags to elderly neighbours and stay for a short chat.', info: gloves, people: {} },
+  { org: 'yesil', title: 'Fruit tree planting day', category: 'ENVIRONMENT', at: 'besiktas', day: 17, hour: 9, hours: 3, seats: 15,
+    about: 'Plant young fruit trees in a shared neighbourhood garden.', info: gloves, people: {} },
 ]
 
-function zoneOffset(date: Date): number {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23',
+function zoneOffset(date: Date, zone: string): number {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
     .formatToParts(date).map((p) => [p.type, Number(p.value)]))
   return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - Math.floor(date.getTime() / 1000) * 1000
 }
-const localDay = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(date)
-function localTime(dayOffset: number, hour: number): Date {
-  const [year, month, day] = localDay(new Date()).split('-').map(Number)
+const localDay = (date: Date, zone: string) => new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(date)
+function localTime(dayOffset: number, hour: number, zone = TZ): Date {
+  const [year, month, day] = localDay(new Date(), zone).split('-').map(Number)
   const guess = Date.UTC(year, month - 1, day + dayOffset, 0, hour * 60)
-  return new Date(guess - zoneOffset(new Date(guess)))
+  return new Date(guess - zoneOffset(new Date(guess), zone))
 }
 function schedule(task: DemoTask) {
   if (!task.live) {
-    const startsAt = localTime(task.day, task.hour)
+    const startsAt = localTime(task.day, task.hour, inIstanbul(task.at) ? 'Europe/Istanbul' : TZ)
     return { startsAt, endsAt: new Date(startsAt.getTime() + task.hours * 3_600_000) }
   }
   // Starts in about 25 minutes: still on the map, and scanning is already open.
@@ -194,17 +242,25 @@ async function create(password: string) {
     users.push({ id, email: email(key), passwordHash, role })
     return id
   }
-  const orgRows = organizations.map((o, i) => ({
-    id: randomUUID(), userId: user(o.key, 'ORGANIZATION'), name: o.name, description: o.about, ...places[o.at],
-    phone: `+970 59 000 01${String(i).padStart(2, '0')}`, licenseNumber: `LV-2026-${1000 + i}`,
-    status: 'pending' in o ? ('PENDING' as const) : ('APPROVED' as const),
-  }))
-  const volunteerRows = volunteers.map((v, i) => ({
+  const present = new Set((await db.user.findMany({ where: isDemo, select: { email: true } })).map((u) => u.email))
+  const newOrgs = organizations.filter((o) => !present.has(email(o.key)))
+  const newVolunteers = volunteers.filter((v) => !present.has(email(v.key)))
+  const orgRows = newOrgs.map((o) => {
+    const i = organizations.indexOf(o)
+    return {
+      id: randomUUID(), userId: user(o.key, 'ORGANIZATION'), name: o.name, description: o.about, ...places[o.at],
+      phone: phone(o.at, '01', i), licenseNumber: `LV-2026-${1000 + i}`,
+      status: 'pending' in o ? ('PENDING' as const) : ('APPROVED' as const),
+    }
+  })
+  const volunteerRows = newVolunteers.map((v) => ({
     id: randomUUID(), userId: user(v.key, 'VOLUNTEER'), name: v.name, bio: v.bio, skills: [...v.skills], ...places[v.at],
-    phone: `+970 59 000 02${String(i).padStart(2, '0')}`,
+    phone: phone(v.at, '02', volunteers.indexOf(v)),
   }))
-  const orgOf = (key: string) => orgRows[organizations.findIndex((o) => o.key === key)]
-  const volunteerOf = (key: string) => volunteerRows[volunteers.findIndex((v) => v.key === key)]
+  const orgByKey = new Map<string, (typeof orgRows)[number]>(newOrgs.map((o, i) => [o.key, orgRows[i]]))
+  const volunteerByKey = new Map<string, (typeof volunteerRows)[number]>(newVolunteers.map((v, i) => [v.key, volunteerRows[i]]))
+  // Tasks belong to the organizations being created now.
+  const newTasks = tasks.filter((t) => orgByKey.has(t.org))
 
   const taskRows: Prisma.TaskCreateManyInput[] = []
   const questionRows: Prisma.TaskQuestionCreateManyInput[] = []
@@ -213,8 +269,8 @@ async function create(password: string) {
   const notificationRows: Prisma.NotificationCreateManyInput[] = []
   const history = new Map<string, Parameters<typeof metrics>[0]>()
   const busy = new Map<string, { startsAt: Date; endsAt: Date; title: string }[]>()
-  for (const task of tasks) {
-    const org = orgOf(task.org)
+  for (const task of newTasks) {
+    const org = orgByKey.get(task.org)!
     const { startsAt, endsAt } = schedule(task)
     const taskId = randomUUID()
     taskRows.push({ id: taskId, organizationId: org.id, title: task.title, category: task.category,
@@ -223,7 +279,8 @@ async function create(password: string) {
     questionRows.push(...questions.map(({ id, q, position }) => ({ id, taskId, position, text: q.text, type: q.type, options: q.options ?? [], required: true })))
     let applicant = 0
     for (const [key, outcome] of Object.entries(task.people) as [VolunteerKey, Outcome][]) {
-      const volunteer = volunteerOf(key)
+      const volunteer = volunteerByKey.get(key)
+      if (!volunteer) continue
       const accepted = outcome === 'accepted' || outcome === 'attended' || outcome === 'absent'
       if (accepted) {
         const taken = busy.get(key) ?? []
@@ -267,14 +324,12 @@ async function create(password: string) {
     await tx.answer.createMany({ data: answerRows })
     await tx.volunteerBadge.createMany({ data: badgeRows })
     await tx.notification.createMany({ data: [...notificationRows,
-      ...admins.map((a) => ({ userId: a.id, type: 'ORGANIZATION_PENDING' as const, message: 'Jusoor Community Initiative is awaiting review.', link: '/admin' }))] })
+      ...(orgByKey.has('jusoor') ? admins : []).map((a) => ({ userId: a.id, type: 'ORGANIZATION_PENDING' as const, message: 'Jusoor Community Initiative is awaiting review.', link: '/admin' }))] })
   }, { maxWait: 60_000, timeout: 180_000 })
 
-  const layla = metrics(history.get(volunteerOf('layla').id) ?? [])
-  console.log(`Created ${orgRows.length} organizations, ${volunteerRows.length} volunteers, ${taskRows.length} tasks, ${applicationRows.length} applications, ${badgeRows.length} badges`)
-  console.log(`Layla: ${layla.attendedTasks} attended tasks, ${layla.hours} hours`)
-  const live = taskRows[tasks.findIndex((t) => t.live)]
-  console.log(`Live check-in task starts at ${new Date(live.startsAt).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })}`)
+  console.log(`Created ${orgRows.length} organizations, ${volunteerRows.length} volunteers, ${taskRows.length} tasks, ${applicationRows.length} applications`)
+  const live = taskRows[newTasks.findIndex((t) => t.live)]
+  if (live) console.log(`Live check-in task starts at ${new Date(live.startsAt).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })}`)
 }
 
 try {
@@ -284,8 +339,8 @@ try {
     const password = process.env.DEMO_PASSWORD
     if (!password || password.length < 8) throw new Error('Set DEMO_PASSWORD (8+ characters) in server/.env')
     const existing = await db.user.count({ where: isDemo })
-    if (existing && !flags.has('--reset')) throw new Error('Demo data already exists. Run again with --reset to replace it.')
-    if (existing) await removeDemoData()
+    if (existing && !flags.has('--reset') && !flags.has('--add')) throw new Error('Demo data already exists. Use --add or --reset.')
+    if (existing && flags.has('--reset')) await removeDemoData()
     await create(password)
     if (!flags.has('--no-images')) await attachImages()
   }
