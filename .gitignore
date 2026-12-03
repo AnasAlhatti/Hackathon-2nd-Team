@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+server/src/generated/
+.serena/
+.playwright-mcp/

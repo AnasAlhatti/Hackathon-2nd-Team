@@ -1,0 +1,252 @@
+// Product behaviour is described in docs/scenario.md.
+//
+// Derived at read time, never stored:
+// - volunteer hours: sum of task durations for applications with attendedAt set
+// - absence: application ACCEPTED, attendedAt null, task already ended
+// - free seats: Task.seats minus ACCEPTED applications
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  ORGANIZATION
+  VOLUNTEER
+}
+
+enum OrganizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum TaskStatus {
+  PUBLISHED
+  CANCELLED
+  SUSPENDED
+}
+
+enum TaskCategory {
+  FOOD
+  EDUCATION
+  HEALTH
+  ENVIRONMENT
+  ELDERLY
+  OTHER
+}
+
+enum QuestionType {
+  SHORT_TEXT
+  YES_NO
+  CHOICE
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  CANCELLED
+}
+
+// Badge rules live in code; this only records which ones were awarded.
+enum BadgeCode {
+  FIRST_STEP
+  COMMITTED_VOLUNTEER
+  COMMUNITY_HERO
+  BIG_HEART
+  FRIEND_OF_MANY
+}
+
+enum NotificationType {
+  APPLICATION_RECEIVED
+  APPLICATION_ACCEPTED
+  APPLICATION_REJECTED
+  APPLICATION_WITHDRAWN
+  TASK_CANCELLED
+  TASK_SUSPENDED
+  ATTENDANCE_RECORDED
+  BADGE_AWARDED
+  ORGANIZATION_PENDING
+  ORGANIZATION_APPROVED
+  ORGANIZATION_REJECTED
+  ORGANIZATION_SUSPENDED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique // store lowercased
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  volunteer     Volunteer?
+  organization  Organization?
+  notifications Notification[]
+}
+
+model Volunteer {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name     String
+  phone    String
+  bio      String?
+  skills   String[]
+  photoKey String? // object storage key
+
+  // Saved location picked from Google suggestions. Live location is never stored.
+  address String
+  lat     Float
+  lng     Float
+  placeId String?
+
+  applications Application[]
+  badges       VolunteerBadge[]
+}
+
+model Organization {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name           String
+  phone          String
+  description    String
+  licenseNumber  String
+  licenseFileKey String? // required by the product once file upload exists
+  logoKey        String?
+  websiteUrl     String?
+
+  address String
+  lat     Float
+  lng     Float
+  placeId String?
+
+  status       OrganizationStatus @default(PENDING)
+  statusReason String? // rejection or suspension reason
+  createdAt    DateTime           @default(now())
+
+  tasks Task[]
+
+  @@index([status])
+}
+
+model Task {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String
+  category    TaskCategory
+  extraInfo   String? // source for the inquiry assistant
+
+  address String
+  lat     Float
+  lng     Float
+  placeId String?
+
+  startsAt DateTime
+  endsAt   DateTime
+  seats    Int
+
+  status       TaskStatus @default(PUBLISHED)
+  statusReason String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  questions    TaskQuestion[]
+  applications Application[]
+
+  @@index([organizationId])
+  @@index([status, startsAt])
+}
+
+model TaskQuestion {
+  id     String @id @default(uuid())
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  text     String
+  type     QuestionType
+  options  String[] // only for CHOICE
+  required Boolean      @default(false)
+  position Int
+
+  answers Answer[]
+
+  @@unique([taskId, position])
+}
+
+// One row per volunteer and task. Applying again after withdrawing reuses it.
+model Application {
+  id          String    @id @default(uuid())
+  taskId      String
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  volunteerId String
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  status          ApplicationStatus @default(PENDING)
+  rejectionReason String?
+
+  // Set when accepted.
+  qrToken   String? @unique
+  shortCode String? // typed by the organization if the camera fails
+
+  attendedAt DateTime? // set only by scanning qrToken or entering shortCode
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  answers Answer[]
+
+  @@unique([taskId, volunteerId])
+  @@unique([taskId, shortCode])
+  @@index([volunteerId, status])
+}
+
+model Answer {
+  id            String       @id @default(uuid())
+  applicationId String
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      TaskQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  value String
+
+  @@unique([applicationId, questionId])
+}
+
+model VolunteerBadge {
+  id          String    @id @default(uuid())
+  volunteerId String
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  badge     BadgeCode
+  awardedAt DateTime  @default(now())
+  seenAt    DateTime? // null until the congratulation message is shown
+
+  @@unique([volunteerId, badge])
+}
+
+model Notification {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      NotificationType
+  message   String
+  link      String? // in-app path
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+}
