@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { CategoryIcon } from '../../components/shared/meta.tsx'
 import { TaskCard, TaskCardSkeleton } from '../../components/shared/TaskCard.tsx'
 import { ButtonLink } from '../../components/ui/Button.tsx'
+import { Words } from '../../components/ui/Motion.tsx'
 import { Card, ProgressBar, StatCard } from '../../components/ui/Misc.tsx'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.tsx'
 import { formatHours, formatNumber, formatRelativeDay, formatTimeRange, startsIn } from '../../lib/format.ts'
@@ -54,14 +55,14 @@ export default function VolunteerOverview() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-muted">{greeting()},</p>
-          {profile.data ? <h1 className="text-3xl font-bold text-ink">{profile.data.name.split(' ')[0]}</h1> : <Skeleton className="mt-1 h-9 w-40" />}
+          {profile.data ? <h1 className="text-3xl font-bold text-ink"><Words text={profile.data.name.split(' ')[0]} /></h1> : <Skeleton className="mt-1 h-9 w-40" />}
         </div>
         <ButtonLink to="/explore" icon={<Compass className="size-4" />}>
           Find a task
         </ButtonLink>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard tone="dark" label="Verified hours" value={profile.data ? formatNumber(profile.data.stats.totalHours) : '—'} icon={<Clock3 className="size-5" />} hint="Added after each QR check-in" />
         <StatCard label="Tasks attended" value={profile.data?.stats.attendedCount ?? '—'} icon={<CalendarCheck2 className="size-5" />} hint={profile.data ? `${profile.data.stats.absentCount} missed` : undefined} />
         <StatCard label="Badges earned" value={`${earnedCount} / 5`} icon={<Trophy className="size-5" />} tone="coral" hint={<Link to="/volunteer/impact" className="font-semibold text-forest-700 hover:underline">See all badges</Link>} />
@@ -156,7 +157,7 @@ export default function VolunteerOverview() {
           <h2 id="pending-title" className="mb-3 text-lg font-bold text-ink">
             Waiting for the organization
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="stagger grid gap-3 md:grid-cols-2">
             {pending.map((a) => (
               <Link key={a.id} to={`/tasks/${a.taskId}`} className="flex items-center gap-4 rounded-card border border-line bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
                 <CategoryIcon category={a.task.category} />
@@ -183,13 +184,13 @@ export default function VolunteerOverview() {
           </Link>
         </div>
         {tasks.isLoading || profile.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="stagger grid gap-4 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <TaskCardSkeleton key={i} />
             ))}
           </div>
         ) : recommended.length ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="stagger grid gap-4 md:grid-cols-3">
             {recommended.map(({ t, km }) => (
               <TaskCard key={t.id} task={t} distanceKm={km} />
             ))}

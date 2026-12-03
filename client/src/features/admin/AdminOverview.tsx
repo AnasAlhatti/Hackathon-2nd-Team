@@ -36,7 +36,7 @@ export default function AdminOverview() {
   return (
     <>
       <PageHeader title="Admin overview" description="Approve organizations and keep tasks safe for volunteers." />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard tone="coral" label="Waiting for approval" value={loading ? '—' : o.pending.length} icon={<Clock3 className="size-5" />} hint={<Link to="/admin/organizations" className="font-semibold text-forest-700 hover:underline">Review now</Link>} />
         <StatCard label="Approved organizations" value={loading ? '—' : o.approved} icon={<ShieldCheck className="size-5" />} hint={o.suspended ? `${o.suspended} suspended` : undefined} />
         <StatCard label="Active tasks" value={loading ? '—' : t.active.length} icon={<ClipboardList className="size-5" />} hint={t.suspended ? `${t.suspended} suspended` : undefined} />

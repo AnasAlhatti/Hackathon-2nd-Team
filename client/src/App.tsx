@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout.tsx'
 import { RequireRole } from './components/layout/Guards.tsx'
+import { ScrollReveal } from './components/ScrollReveal.tsx'
 import { PublicLayout } from './components/layout/PublicLayout.tsx'
 import { PageLoader } from './components/ui/States.tsx'
 import { env } from './config/env.ts'
@@ -56,6 +57,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <ScrollReveal />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<PublicLayout />}>

@@ -168,7 +168,7 @@ export default function ExplorePage() {
           {error ? (
             <ErrorState error={error} onRetry={() => void refetch()} />
           ) : isLoading ? (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="stagger grid gap-4 xl:grid-cols-2">
               {Array.from({ length: 4 }, (_, i) => (
                 <TaskCardSkeleton key={i} />
               ))}
@@ -185,7 +185,7 @@ export default function ExplorePage() {
               }
             />
           ) : (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="stagger grid gap-4 xl:grid-cols-2">
               {tasks.map(({ task, km }) => (
                 <div key={task.id} data-task={task.id}>
                   <TaskCard task={task} distanceKm={km} active={activeId === task.id} onHover={setActiveId} className="h-full" />

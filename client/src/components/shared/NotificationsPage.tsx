@@ -90,7 +90,7 @@ function Group({ title, items, onOpen }: { title: string; items: Notification[];
   return (
     <section>
       <h2 className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{title}</h2>
-      <Card className="divide-y divide-line overflow-hidden">
+      <Card className="stagger divide-y divide-line overflow-hidden">
         {items.map((n) => {
           const meta = TYPE_META[n.type] ?? { icon: BellRing, tone: 'bg-sage-100 text-forest-700' }
           return (

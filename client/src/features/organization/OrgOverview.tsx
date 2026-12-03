@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { CategoryIcon } from '../../components/shared/meta.tsx'
 import { SeatsMeter } from '../../components/shared/TaskCard.tsx'
 import { ButtonLink } from '../../components/ui/Button.tsx'
+import { Words } from '../../components/ui/Motion.tsx'
 import { Card, StatCard } from '../../components/ui/Misc.tsx'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.tsx'
 import { formatNumber, formatPercent, formatRelativeDay, formatTimeRange, startsIn } from '../../lib/format.ts'
@@ -37,7 +38,7 @@ export default function OrgOverview() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-muted">Organization dashboard</p>
-          {org.data ? <h1 className="text-3xl font-bold text-ink">{org.data.name}</h1> : <Skeleton className="mt-1 h-9 w-56" />}
+          {org.data ? <h1 className="text-3xl font-bold text-ink"><Words text={org.data.name} step={0.08} /></h1> : <Skeleton className="mt-1 h-9 w-56" />}
         </div>
         <div className="flex flex-wrap gap-2.5">
           <ButtonLink to="/org/insights" variant="secondary" icon={<BarChart3 className="size-4" />}>
@@ -72,7 +73,7 @@ export default function OrgOverview() {
         </div>
       ))}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Applications to review" value={tasks.data ? groups.pending : '—'} icon={<ClipboardCheck className="size-5" />} tone="coral" hint={groups.review.length ? `Across ${groups.review.length} ${groups.review.length === 1 ? 'task' : 'tasks'}` : 'All caught up'} />
         <StatCard label="Upcoming tasks" value={tasks.data ? groups.upcoming.length : '—'} icon={<CalendarClock className="size-5" />} hint={tasks.data ? `${groups.openSeats} open seats` : undefined} />
         <StatCard label="Confirmed volunteers" value={tasks.data ? groups.confirmed : '—'} icon={<Users className="size-5" />} hint="For upcoming tasks" />
@@ -104,7 +105,7 @@ export default function OrgOverview() {
           ) : groups.upcoming.length === 0 ? (
             <EmptyState icon={<CalendarClock className="size-6" />} title="No upcoming tasks" body="Publish a task and volunteers nearby will see it on the map right away." action={<ButtonLink to="/org/tasks/new" size="sm">Create a task</ButtonLink>} />
           ) : (
-            <ul className="grid gap-3">
+            <ul className="stagger grid gap-3">
               {groups.upcoming.slice(0, 5).map((t) => (
                 <li key={t.id}>
                   <Link to={`/org/tasks/${t.id}`} className="group flex items-center gap-4 rounded-card border border-line bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">

@@ -49,6 +49,14 @@
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-scan: scan 2.4s ease-in-out infinite;
   --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-word-in: word-in 0.8s var(--ease-out-soft) both;
+  --animate-word-up: word-up 1s var(--ease-out-soft) both;
+  --animate-hero-zoom: hero-zoom 2.6s var(--ease-out-soft) both;
+  --animate-drift: drift 14s ease-in-out infinite;
+  --animate-draw: draw 0.9s var(--ease-out-soft) both;
+  --animate-grow-x: grow-x 1s var(--ease-out-soft) both;
+  --animate-grow-y: grow-y 0.9s var(--ease-out-soft) both;
+  --animate-float: float 6s ease-in-out infinite;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(14px); }
@@ -74,6 +82,72 @@
     0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
     30% { opacity: 1; transform: translateY(-3px); }
   }
+  /* A headline word rising into place */
+  @keyframes word-in {
+    from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  /* An SVG stroke drawing itself; the path needs pathLength="1" */
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  /* Progress and chart bars filling from their start */
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+  }
+  @keyframes grow-y {
+    from { transform: scaleY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  /* The hero photograph settling into place */
+  @keyframes hero-zoom {
+    from { transform: scale(1.18); }
+    to { transform: scale(1); }
+  }
+  /* A soft glow wandering behind the hero */
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(60px, 40px) scale(1.15); }
+    66% { transform: translate(-30px, 70px) scale(0.95); }
+  }
+}
+
+/* Used by plain CSS below, so they are always emitted. */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.94); }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+/* A word sliding up from behind a mask */
+@keyframes word-up {
+  from { opacity: 0; transform: translateY(105%) rotate(5deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(56px); }
+}
+@keyframes reveal-left {
+  from { opacity: 0; transform: translateX(-64px); }
+}
+@keyframes reveal-right {
+  from { opacity: 0; transform: translateX(64px); }
+}
+@keyframes reveal-zoom {
+  from { opacity: 0; transform: scale(0.9); }
+}
+@keyframes line-down {
+  from { transform: scaleY(0); }
+}
+@keyframes pulse-heart {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.12); }
 }
 
 @layer base {
@@ -119,11 +193,102 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  /* Each new page fades in when the route changes. */
+  .page-in {
+    animation: page-in 0.55s var(--ease-out-soft) backwards;
+  }
+
+  /*
+   * Scroll reveal. <ScrollReveal> sets data-shown on `[data-reveal]` and
+   * `.stagger` elements when they come into view (at once for what is already
+   * on screen). Animations use "backwards", not "both", so they let go when
+   * they end and hover transforms still work.
+   */
+  [data-reveal]:not([data-shown]),
+  .stagger:not([data-shown]) > * {
+    opacity: 0;
+  }
+  [data-reveal][data-shown] {
+    animation: reveal-up 0.9s var(--ease-out-soft) backwards;
+  }
+  [data-reveal='left'][data-shown] { animation-name: reveal-left; }
+  [data-reveal='right'][data-shown] { animation-name: reveal-right; }
+  [data-reveal='zoom'][data-shown] { animation-name: reveal-zoom; }
+  [data-reveal='none'][data-shown] { animation: none; }
+  [data-reveal-delay='1'][data-shown] { animation-delay: 150ms; }
+  [data-reveal-delay='2'][data-shown] { animation-delay: 300ms; }
+
+  /* Cards in a list rise in one after another. */
+  .stagger[data-shown] > * {
+    animation: card-in 0.75s var(--ease-out-soft) backwards;
+  }
+  .stagger[data-shown] > :nth-child(2) { animation-delay: 90ms; }
+  .stagger[data-shown] > :nth-child(3) { animation-delay: 180ms; }
+  .stagger[data-shown] > :nth-child(4) { animation-delay: 270ms; }
+  .stagger[data-shown] > :nth-child(5) { animation-delay: 360ms; }
+  .stagger[data-shown] > :nth-child(6) { animation-delay: 450ms; }
+  .stagger[data-shown] > :nth-child(7) { animation-delay: 540ms; }
+  .stagger[data-shown] > :nth-child(n + 8) { animation-delay: 600ms; }
+  /* A timeline line inside a stagger list draws downwards instead. */
+  .stagger[data-shown] > .reveal-line {
+    animation: line-down 1.4s var(--ease-out-soft) backwards;
+    transform-origin: top;
+  }
+
+  /* Headline words slide up from behind a mask (see <Words>). */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .word {
+    display: inline-block;
+  }
+  [data-reveal]:not([data-shown]) .reveal-word {
+    opacity: 0;
+  }
+  [data-shown] .reveal-word {
+    animation: word-up 1s var(--ease-out-soft) backwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  /* A light sweep across a button on hover. */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.38) 50%, transparent 75%);
+    transform: translateX(-130%);
+    transition: transform 0.8s var(--ease-out-soft);
+    pointer-events: none;
+  }
+  .btn-shine:hover::after {
+    transform: translateX(130%);
+  }
+}
+
+@media print {
+  [data-reveal],
+  .stagger > *,
+  .reveal-word {
+    opacity: 1 !important;
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;

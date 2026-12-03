@@ -196,7 +196,7 @@ export default function OrgTaskPage() {
               body={activeTab === 'pending' ? 'New applications appear here, and you get a notification for each one.' : undefined}
             />
           ) : (
-            <ul className="grid gap-3">
+            <ul className="stagger grid gap-3">
               {list.map((a) => (
                 <ApplicantCard
                   key={a.id}

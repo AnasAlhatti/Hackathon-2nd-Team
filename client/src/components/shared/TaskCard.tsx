@@ -31,7 +31,7 @@ export function SeatsMeter({ seats, acceptedCount, compact }: { seats: number; a
         {full ? <span className="font-semibold text-coral-700">Full</span> : <span className="text-muted">{seats - acceptedCount} open</span>}
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-sage-100">
-        <div className={cn('h-full rounded-full', full ? 'bg-coral-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} />
+        <div className={cn('h-full origin-left animate-grow-x rounded-full', full ? 'bg-coral-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
@@ -54,14 +54,16 @@ export function TaskCard({ task, distanceKm, active, onHover, className }: TaskC
       onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(task.id)}
       className={cn(
-        'group flex flex-col gap-4 rounded-card border bg-white p-5 shadow-soft transition duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift',
-        active ? 'border-forest-500 ring-4 ring-sage-200' : 'border-line',
+        'group flex flex-col gap-4 rounded-card border bg-white p-5 shadow-soft transition duration-300 ease-out-soft hover:-translate-y-1.5 hover:shadow-float',
+        active ? 'border-forest-500 ring-4 ring-sage-200' : 'border-line hover:border-sage-300',
         className,
       )}
     >
       <img src={taskPhoto(task)} alt="" loading="lazy" className="-mx-5 -mt-5 h-40 w-[calc(100%+2.5rem)] max-w-none rounded-t-card object-cover" />
       <div className="flex items-start justify-between gap-3">
-        <CategoryIcon category={task.category} />
+        <span className="inline-flex shrink-0 transition duration-300 ease-out-soft group-hover:scale-110 group-hover:-rotate-6">
+          <CategoryIcon category={task.category} />
+        </span>
         <CategoryPill category={task.category} />
       </div>
       <div className="min-w-0">

@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { categoryMeta, CATEGORIES } from '../../components/shared/meta.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card, PageHeader, ProgressBar } from '../../components/ui/Misc.tsx'
+import { CountUp } from '../../components/ui/Motion.tsx'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.tsx'
 import { useToast } from '../../components/ui/Toast.tsx'
 import { cn } from '../../lib/cn.ts'
@@ -73,7 +74,7 @@ export default function ImpactPage() {
             <p className="text-sm font-semibold text-sage-300">Total verified hours</p>
             {stats ? (
               <p className="font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
-                {formatNumber(stats.totalHours)}
+                <CountUp value={formatNumber(stats.totalHours)} duration={1200} />
                 <span className="ms-2 text-2xl font-bold text-coral-400">h</span>
               </p>
             ) : (
@@ -97,7 +98,7 @@ export default function ImpactPage() {
         {badges.error ? (
           <ErrorState error={badges.error} onRetry={() => void badges.refetch()} />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
             {(badges.data?.items ?? []).map((b) => {
               const earned = Boolean(b.awardedAt)
               return (
@@ -143,7 +144,7 @@ export default function ImpactPage() {
                       <span className="font-semibold text-ink">{formatHours(c.hours)}</span>
                     </div>
                     <div className="h-2.5 overflow-hidden rounded-full bg-sage-100">
-                      <div className="h-full rounded-full bg-gradient-to-r from-leaf-500 to-forest-600" style={{ width: `${(c.hours / maxCat) * 100}%` }} />
+                      <div className="h-full origin-left animate-grow-x rounded-full bg-gradient-to-r from-leaf-500 to-forest-600" style={{ width: `${(c.hours / maxCat) * 100}%` }} />
                     </div>
                   </li>
                 ))}
@@ -193,7 +194,9 @@ function PassportStat({ icon, value, label }: { icon: React.ReactNode; value: nu
   return (
     <div className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
       <span className="text-coral-400">{icon}</span>
-      <p className="mt-2 font-display text-3xl font-bold">{value ?? '—'}</p>
+      <p className="mt-2 font-display text-3xl font-bold">
+        <CountUp value={value ?? '—'} />
+      </p>
       <p className="text-xs text-sage-300">{label}</p>
     </div>
   )

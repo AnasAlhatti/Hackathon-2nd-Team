@@ -70,7 +70,7 @@ export default function MyApplicationsPage() {
           action={tab !== 'closed' ? <ButtonLink to="/explore" size="sm">Browse tasks</ButtonLink> : undefined}
         />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="stagger grid gap-3">
           {items.map((a) => {
             const started = Date.parse(a.task.startsAt) <= Date.now()
             const canWithdraw = (a.status === 'PENDING' || a.status === 'ACCEPTED') && !started
