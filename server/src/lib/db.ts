@@ -1,4 +1,5 @@
 import { PrismaNeon } from '@prisma/adapter-neon'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client.ts'
 import { config } from './config.ts'
 
@@ -9,7 +10,9 @@ export function getDb(): PrismaClient {
     throw new Error('DATABASE_URL is not set. See server/.env.example.')
   }
   client ??= new PrismaClient({
-    adapter: new PrismaNeon({ connectionString: config.DATABASE_URL }),
+    adapter: process.env.NODE_ENV === 'test'
+      ? new PrismaPg({ connectionString: config.DATABASE_URL, idleTimeoutMillis: 100 }, { schema: process.env.LIVO_TEST_SCHEMA })
+      : new PrismaNeon({ connectionString: config.DATABASE_URL }),
   })
   return client
 }
