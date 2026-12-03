@@ -6,3 +6,4 @@ dist/
 server/src/generated/
 .serena/
 .playwright-mcp/
+CLAUDE.local.md
