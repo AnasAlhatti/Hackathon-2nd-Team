@@ -1,93 +1,93 @@
-# Livo: توثيق الـ API
+# Livo: API documentation
 
-هذا الملف هو **الاتفاق بين الفرونت والباك**. نفس الأشكال مكتوبة بـ Zod في `shared/src/` وتُستورد من `@volunteer-hours/shared`.
+This file is the **contract between frontend and backend**. The same shapes are written as Zod schemas in `shared/src/` and imported from `@volunteer-hours/shared`.
 
-**أي تغيير يتم في هذا الملف وفي `shared/` معًا، بنفس الـ commit، ويُبلَّغ الطرف الآخر.**
-سلوك المنصة وقواعدها في [scenario.md](scenario.md).
+**Change this file and `shared/` together, in the same commit, and tell the other side.**
+Product behaviour and rules are in [scenario.md](scenario.md) (Arabic).
 
 ---
 
-## 1. كيف تستعمله
+## 1. How to use it
 
-**الفرونت:** تستطيع البدء قبل جاهزية الباك ببيانات وهمية من نفس الأنواع:
+**Frontend:** you can start before the backend is ready, using mock data of the same types:
 
 ```ts
 import { taskListSchema, type TaskList } from '@volunteer-hours/shared'
 
-const mock: TaskList = { items: [] } // TypeScript يتأكد أن الشكل صحيح
+const mock: TaskList = { items: [] } // TypeScript checks the shape
 const real = taskListSchema.parse(await response.json())
 ```
 
-**الباك:** تفحص المدخلات بنفس الـ schema، وترمي الأخطاء بـ `HttpError`:
+**Backend:** validate input with the same schema, and throw errors with `HttpError`:
 
 ```ts
-const input = applySchema.parse(req.body) // الخطأ يتحول تلقائيًا إلى 400
+const input = applySchema.parse(req.body) // a failure becomes a 400 automatically
 throw new HttpError(409, 'TASK_FULL', 'This task is full')
 ```
 
-## 2. قواعد عامة
+## 2. General rules
 
-- كل الروابط تبدأ بـ `/api`، والبيانات JSON (ما عدا رفع الملفات).
-- المعرّفات (`id`) نصوص.
-- التواريخ ISO 8601، مثل `2026-12-05T13:00:00Z`. الفرونت يعرضها بالتوقيت المحلي.
-- المنطقة الزمنية للقواعد (نفس اليوم، أيام وساعات الإحصائيات): `Asia/Jerusalem`.
-- القوائم ترجع دائمًا `{ "items": [...] }`، ولا يوجد تقسيم صفحات.
-- **الدخول:** الترويسة `Authorization: Bearer <token>`. التوكن JWT صالح 7 أيام، والخروج بحذفه من المتصفح.
-- رسائل الأخطاء والإشعارات بالإنجليزية.
+- All routes start with `/api`. Data is JSON, except file uploads.
+- Identifiers (`id`) are strings.
+- Dates are ISO 8601, e.g. `2026-12-05T13:00:00Z`. The frontend shows them in local time.
+- Time zone used by the rules (same-day check, statistics weekdays and hours): `Asia/Jerusalem`.
+- Lists always return `{ "items": [...] }`. There is no pagination.
+- **Authentication:** header `Authorization: Bearer <token>`. The token is a JWT valid for 7 days; signing out means deleting it in the browser.
+- Error and notification messages are in English.
 
-### رموز الصلاحية
+### Access levels
 
-| الرمز | المعنى |
+| Level | Meaning |
 |---|---|
-| عام | بدون دخول |
-| مسجّل | أي دور |
-| متطوع | `VOLUNTEER` |
-| جمعية | `ORGANIZATION` بأي حالة |
-| جمعية معتمدة | حالتها `APPROVED`، وإلا `403 ORGANIZATION_NOT_APPROVED` |
-| أدمن | `ADMIN` |
+| Public | No sign-in |
+| Signed in | Any role |
+| Volunteer | `VOLUNTEER` |
+| Organization | `ORGANIZATION` in any status |
+| Approved organization | Status is `APPROVED`, otherwise `403 ORGANIZATION_NOT_APPROVED` |
+| Admin | `ADMIN` |
 
-"جمعية" تعني دائمًا **صاحبة المورد** نفسه. مورد جمعية أخرى يرجع `404`.
+"Organization" always means the **owner** of the resource. Another organization's resource returns `404`.
 
-### شكل الخطأ
+### Error shape
 
 ```json
 { "error": { "code": "TASK_FULL", "message": "This task is full" } }
 ```
 
-الفرونت يعتمد على `code` وليس على نص الرسالة.
+The frontend relies on `code`, not on the message text.
 
-| الحالة | `code` | متى |
+| Status | `code` | When |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | مدخلات غير صحيحة، و `details` فيها مشاكل Zod |
-| 400 | `BAD_REQUEST` | طلب تالف |
-| 401 | `UNAUTHENTICATED` | لا توكن أو منتهي |
-| 401 | `INVALID_CREDENTIALS` | إيميل أو كلمة مرور خطأ |
-| 403 | `FORBIDDEN` | الدور لا يسمح |
-| 403 | `ORGANIZATION_NOT_APPROVED` | الجمعية غير معتمدة |
-| 404 | `NOT_FOUND` | غير موجود أو ليس لك |
-| 404 | `INVALID_CODE` | رمز QR أو كود لا يخص هذه المهمة |
-| 409 | `EMAIL_TAKEN` | الإيميل مستعمل |
-| 409 | `INVALID_STATE` | العملية لا تناسب الحالة الحالية |
-| 409 | `TASK_NOT_OPEN` | المهمة بدأت أو ملغاة أو موقوفة |
-| 409 | `TASK_FULL` | المقاعد ممتلئة |
-| 409 | `TIME_CONFLICT` | المتطوع مقبول في مهمة بنفس الوقت |
-| 409 | `ALREADY_APPLIED` | له طلب قائم |
-| 409 | `APPLICATION_REJECTED` | رُفض سابقًا على هذه المهمة |
-| 409 | `TASK_HAS_APPLICATIONS` | لا تُحذف مهمة لها طلبات |
-| 409 | `FIELD_LOCKED` | حقل مقفل بعد وصول طلبات |
-| 409 | `SEATS_BELOW_ACCEPTED` | المقاعد أقل من المقبولين |
-| 409 | `ALREADY_ATTENDED` | الحضور مسجّل من قبل |
-| 409 | `OUTSIDE_SCAN_WINDOW` | خارج وقت المسح |
-| 409 | `NOT_ENOUGH_DATA` | لا بيانات كافية للتحليل |
-| 413 | `FILE_TOO_LARGE` | أكبر من 5MB |
-| 415 | `UNSUPPORTED_FILE_TYPE` | ليس JPG أو PNG أو PDF |
-| 429 | `RATE_LIMITED` | تجاوز حد المساعد |
-| 503 | `AI_UNAVAILABLE` | تعطل Claude API |
-| 500 | `INTERNAL_ERROR` | خطأ في السيرفر |
+| 400 | `VALIDATION_ERROR` | Invalid input; `details` holds the Zod issues |
+| 400 | `BAD_REQUEST` | Malformed request |
+| 401 | `UNAUTHENTICATED` | Token missing or expired |
+| 401 | `INVALID_CREDENTIALS` | Wrong email or password |
+| 403 | `FORBIDDEN` | The role is not allowed |
+| 403 | `ORGANIZATION_NOT_APPROVED` | The organization is not approved |
+| 404 | `NOT_FOUND` | Does not exist, or is not yours |
+| 404 | `INVALID_CODE` | QR token or short code does not belong to this task |
+| 409 | `EMAIL_TAKEN` | Email already in use |
+| 409 | `INVALID_STATE` | The action does not fit the current status |
+| 409 | `TASK_NOT_OPEN` | The task has started, or is cancelled or suspended |
+| 409 | `TASK_FULL` | No free seats |
+| 409 | `TIME_CONFLICT` | The volunteer is accepted on a task at the same time |
+| 409 | `ALREADY_APPLIED` | An active application exists |
+| 409 | `APPLICATION_REJECTED` | Previously rejected for this task |
+| 409 | `TASK_HAS_APPLICATIONS` | A task with applications cannot be deleted |
+| 409 | `FIELD_LOCKED` | The field is locked after applications arrived |
+| 409 | `SEATS_BELOW_ACCEPTED` | Seats fewer than accepted volunteers |
+| 409 | `ALREADY_ATTENDED` | Attendance already recorded |
+| 409 | `OUTSIDE_SCAN_WINDOW` | Outside the scanning time |
+| 409 | `NOT_ENOUGH_DATA` | Not enough data to analyze |
+| 413 | `FILE_TOO_LARGE` | Larger than 5MB |
+| 415 | `UNSUPPORTED_FILE_TYPE` | Not JPG, PNG or PDF |
+| 429 | `RATE_LIMITED` | Assistant limit exceeded |
+| 503 | `AI_UNAVAILABLE` | The Claude API failed |
+| 500 | `INTERNAL_ERROR` | Server error |
 
-## 3. القيم الثابتة
+## 3. Enums
 
-| النوع | القيم |
+| Type | Values |
 |---|---|
 | `Role` | `ADMIN` `ORGANIZATION` `VOLUNTEER` |
 | `OrganizationStatus` | `PENDING` `APPROVED` `REJECTED` `SUSPENDED` |
@@ -97,18 +97,18 @@ throw new HttpError(409, 'TASK_FULL', 'This task is full')
 | `ApplicationStatus` | `PENDING` `ACCEPTED` `REJECTED` `WITHDRAWN` `CANCELLED` |
 | `BadgeCode` | `FIRST_STEP` `COMMITTED_VOLUNTEER` `COMMUNITY_HERO` `BIG_HEART` `FRIEND_OF_MANY` |
 
-أسماء الشارات وشروطها في الثابت `BADGES` داخل `shared/src/badges.ts`.
+Badge names and conditions are in the `BADGES` constant in `shared/src/badges.ts`.
 
-## 4. أشكال البيانات
+## 4. Data shapes
 
-`?` تعني حقلًا اختياريًا في الإرسال، و `| null` تعني أن القيمة قد تكون فارغة.
+`?` marks a field that is optional to send; `| null` means the value may be empty.
 
 ```ts
 Location = { address: string, lat: number, lng: number, placeId: string | null }
 
 SessionUser = {
   id, email, role: Role, name: string,
-  organizationStatus: OrganizationStatus | null   // للجمعيات فقط
+  organizationStatus: OrganizationStatus | null   // organizations only
 }
 
 VolunteerProfile = {
@@ -138,7 +138,7 @@ TaskDetail = TaskSummary & {
   description, extraInfo: string | null, statusReason: string | null,
   questions: Question[], hasApplications: boolean,
   organization: OrganizationPublic,
-  myApplication: { id, status: ApplicationStatus } | null   // للمتطوع المسجّل
+  myApplication: { id, status: ApplicationStatus } | null   // for a signed-in volunteer
 }
 OrganizationTask = TaskSummary & {
   pendingCount: number, hasApplications: boolean, statusReason: string | null
@@ -147,7 +147,7 @@ OrganizationTask = TaskSummary & {
 Application = {
   id, taskId, status: ApplicationStatus,
   rejectionReason: string | null, attendedAt: string | null,
-  absent: boolean,                              // محسوبة
+  absent: boolean,                              // computed
   createdAt
 }
 Applicant = Application & {
@@ -164,17 +164,17 @@ Notification = {
 
 ---
 
-## 5. الروابط
+## 5. Endpoints
 
-### 5.1 الدخول (`auth`)
+### 5.1 Authentication (`auth`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `GET /api/health` | عام | | `{ status: "ok" }` | |
-| `POST /api/auth/register/volunteer` | عام | `RegisterVolunteer` | `201` `{ token, user }` | `EMAIL_TAKEN` |
-| `POST /api/auth/register/organization` | عام | `RegisterOrganization` | `201` `{ token, user }` | `EMAIL_TAKEN` |
-| `POST /api/auth/login` | عام | `{ email, password }` | `{ token, user }` | `INVALID_CREDENTIALS` |
-| `GET /api/auth/me` | مسجّل | | `{ user: SessionUser }` | |
+| `GET /api/health` | Public | | `{ status: "ok" }` | |
+| `POST /api/auth/register/volunteer` | Public | `RegisterVolunteer` | `201` `{ token, user }` | `EMAIL_TAKEN` |
+| `POST /api/auth/register/organization` | Public | `RegisterOrganization` | `201` `{ token, user }` | `EMAIL_TAKEN` |
+| `POST /api/auth/login` | Public | `{ email, password }` | `{ token, user }` | `INVALID_CREDENTIALS` |
+| `GET /api/auth/me` | Signed in | | `{ user: SessionUser }` | |
 
 ```ts
 RegisterVolunteer    = { email, password /* 8-72 */, name, phone, location }
@@ -182,63 +182,63 @@ RegisterOrganization = { email, password, name, phone, location,
                          description, licenseNumber, websiteUrl? }
 ```
 
-ملف الترخيص والشعار يُرفعان **بعد التسجيل** من روابط الملفات. الجمعية الجديدة `PENDING`، ويصل إشعار للأدمن.
+The license file and logo are uploaded **after registration** through the file endpoints. A new organization is `PENDING`, and the admin is notified.
 
-### 5.2 المتطوع (`volunteers`, `badges`)
+### 5.2 Volunteer (`volunteers`, `badges`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع |
+| Method and path | Access | Sends | Returns |
 |---|---|---|---|
-| `GET /api/volunteers/me` | متطوع | | `VolunteerProfile` |
-| `PATCH /api/volunteers/me` | متطوع | `{ name?, phone?, bio?, skills?, location? }` | `VolunteerProfile` |
-| `GET /api/volunteers/me/applications` | متطوع | | `{ items: (Application & { task: TaskSummary })[] }` |
-| `GET /api/volunteers/me/badges` | متطوع | | `{ items: BadgeProgress[] }` |
-| `POST /api/volunteers/me/badges/:code/seen` | متطوع | | `204` |
+| `GET /api/volunteers/me` | Volunteer | | `VolunteerProfile` |
+| `PATCH /api/volunteers/me` | Volunteer | `{ name?, phone?, bio?, skills?, location? }` | `VolunteerProfile` |
+| `GET /api/volunteers/me/applications` | Volunteer | | `{ items: (Application & { task: TaskSummary })[] }` |
+| `GET /api/volunteers/me/badges` | Volunteer | | `{ items: BadgeProgress[] }` |
+| `POST /api/volunteers/me/badges/:code/seen` | Volunteer | | `204` |
 
 ```ts
 BadgeProgress = { code, current: number, target: number,
                   awardedAt: string | null, seenAt: string | null }
 ```
 
-- `badges` ترجع **كل** الشارات الخمس، المكتسبة وغيرها.
-- شارة لها `awardedAt` و `seenAt = null`: يعرض الفرونت التهنئة ثم ينادي `seen`.
-- `skills` حتى 10.
+- `badges` returns **all** five badges, earned or not.
+- A badge with `awardedAt` set and `seenAt = null`: the frontend shows the congratulation, then calls `seen`.
+- `skills`: up to 10.
 
-### 5.3 الجمعية (`organizations`)
+### 5.3 Organization (`organizations`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `GET /api/organizations/me` | جمعية | | `Organization` | |
-| `PATCH /api/organizations/me` | جمعية | `{ name?, phone?, location?, description?, licenseNumber?, websiteUrl? }` | `Organization` | `FIELD_LOCKED`, `INVALID_STATE` |
-| `POST /api/organizations/me/resubmit` | جمعية | | `Organization` | `INVALID_STATE` |
-| `GET /api/organizations/me/tasks` | جمعية معتمدة | | `{ items: OrganizationTask[] }` | |
+| `GET /api/organizations/me` | Organization | | `Organization` | |
+| `PATCH /api/organizations/me` | Organization | `{ name?, phone?, location?, description?, licenseNumber?, websiteUrl? }` | `Organization` | `FIELD_LOCKED`, `INVALID_STATE` |
+| `POST /api/organizations/me/resubmit` | Organization | | `Organization` | `INVALID_STATE` |
+| `GET /api/organizations/me/tasks` | Approved organization | | `{ items: OrganizationTask[] }` | |
 
-- `licenseNumber` يُقفل بعد الاعتماد (`FIELD_LOCKED`).
-- الموقوفة لا تعدّل (`INVALID_STATE`).
-- `resubmit` للمرفوضة فقط، فتعود `PENDING`.
+- `licenseNumber` is locked once approved (`FIELD_LOCKED`).
+- A suspended organization cannot edit (`INVALID_STATE`).
+- `resubmit` is only for a rejected organization, which goes back to `PENDING`.
 
-### 5.4 الملفات
+### 5.4 Files
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع |
+| Method and path | Access | Sends | Returns |
 |---|---|---|---|
-| `PUT /api/organizations/me/license` | جمعية | ملف | `204` |
-| `GET /api/organizations/:id/license` | أدمن، أو الجمعية نفسها | | `{ url }` |
-| `PUT /api/organizations/me/logo` | جمعية | ملف (JPG/PNG) | `{ url }` |
-| `PUT /api/volunteers/me/photo` | متطوع | ملف (JPG/PNG) | `{ url }` |
+| `PUT /api/organizations/me/license` | Organization | file | `204` |
+| `GET /api/organizations/:id/license` | Admin, or the organization itself | | `{ url }` |
+| `PUT /api/organizations/me/logo` | Organization | file (JPG/PNG) | `{ url }` |
+| `PUT /api/volunteers/me/photo` | Volunteer | file (JPG/PNG) | `{ url }` |
 
-- الرفع `multipart/form-data` باسم الحقل `file`، وحد 5MB.
-- الروابط الراجعة (`url`, `logoUrl`, `photoUrl`) **مؤقتة**، فلا تُخزَّن في الفرونت.
-- أخطاء: `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`.
+- Upload as `multipart/form-data`, field name `file`, 5MB limit.
+- Returned links (`url`, `logoUrl`, `photoUrl`) are **temporary**; do not store them in the frontend.
+- Errors: `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`.
 
-### 5.5 المهام (`tasks`)
+### 5.5 Tasks (`tasks`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `GET /api/tasks?category=` | عام | | `{ items: TaskSummary[] }` | |
-| `GET /api/tasks/:id` | عام (التوكن اختياري) | | `TaskDetail` | |
-| `POST /api/tasks` | جمعية معتمدة | `CreateTask` | `201` `TaskDetail` | |
-| `PATCH /api/tasks/:id` | جمعية معتمدة | أي حقول من `CreateTask` | `TaskDetail` | `FIELD_LOCKED`, `SEATS_BELOW_ACCEPTED`, `TASK_NOT_OPEN` |
-| `DELETE /api/tasks/:id` | جمعية معتمدة | | `204` | `TASK_HAS_APPLICATIONS` |
-| `POST /api/tasks/:id/cancel` | جمعية معتمدة | | `TaskDetail` | `TASK_NOT_OPEN` |
+| `GET /api/tasks?category=` | Public | | `{ items: TaskSummary[] }` | |
+| `GET /api/tasks/:id` | Public (token optional) | | `TaskDetail` | |
+| `POST /api/tasks` | Approved organization | `CreateTask` | `201` `TaskDetail` | |
+| `PATCH /api/tasks/:id` | Approved organization | any fields of `CreateTask` | `TaskDetail` | `FIELD_LOCKED`, `SEATS_BELOW_ACCEPTED`, `TASK_NOT_OPEN` |
+| `DELETE /api/tasks/:id` | Approved organization | | `204` | `TASK_HAS_APPLICATIONS` |
+| `POST /api/tasks/:id/cancel` | Approved organization | | `TaskDetail` | `TASK_NOT_OPEN` |
 
 ```ts
 CreateTask = {
@@ -248,52 +248,52 @@ CreateTask = {
 }
 ```
 
-- `GET /api/tasks`: المهام `PUBLISHED` من جمعيات معتمدة **ولم تبدأ بعد**.
-- `GET /api/tasks/:id`: المهمة الملغاة أو الموقوفة أو لجمعية غير معتمدة تظهر فقط لصاحبتها والأدمن ومن قدّم عليها، وللبقية `404`.
-- الفحص: `endsAt` بعد `startsAt`، وفي نفس اليوم، و `startsAt` في المستقبل.
-- `CHOICE` يحتاج خيارين على الأقل، وباقي الأنواع `options: []`.
-- **بعد أول طلب** (حتى لو انسحب صاحبه) يُسمح فقط بـ `description` و `extraInfo` و `seats`، والباقي `FIELD_LOCKED`.
-- التعديل والإلغاء قبل بداية المهمة فقط.
-- الإلغاء يحوّل الطلبات المنتظرة والمقبولة إلى `CANCELLED` ويرسل إشعارات.
+- `GET /api/tasks`: `PUBLISHED` tasks of approved organizations that **have not started yet**.
+- `GET /api/tasks/:id`: a cancelled or suspended task, or one of a non-approved organization, is visible only to its owner, the admin and its applicants; others get `404`.
+- Validation: `endsAt` after `startsAt`, both on the same day, and `startsAt` in the future.
+- `CHOICE` needs at least two options; other types send `options: []`.
+- **After the first application** (even if later withdrawn) only `description`, `extraInfo` and `seats` can change; anything else is `FIELD_LOCKED`.
+- Editing and cancelling are allowed only before the task starts.
+- Cancelling turns pending and accepted applications into `CANCELLED` and sends notifications.
 
-### 5.6 الطلبات (`applications`)
+### 5.6 Applications (`applications`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `POST /api/tasks/:taskId/applications` | متطوع | `{ answers: { questionId, value }[] }` | `201` `Application` | `TASK_NOT_OPEN`, `TASK_FULL`, `ALREADY_APPLIED`, `APPLICATION_REJECTED` |
-| `GET /api/tasks/:taskId/applications` | جمعية معتمدة | | `{ items: Applicant[] }` | |
-| `POST /api/applications/:id/accept` | جمعية معتمدة | | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN`, `TASK_FULL`, `TIME_CONFLICT` |
-| `POST /api/applications/:id/reject` | جمعية معتمدة | `{ reason? }` | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN` |
-| `POST /api/applications/:id/withdraw` | متطوع | | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN` |
+| `POST /api/tasks/:taskId/applications` | Volunteer | `{ answers: { questionId, value }[] }` | `201` `Application` | `TASK_NOT_OPEN`, `TASK_FULL`, `ALREADY_APPLIED`, `APPLICATION_REJECTED` |
+| `GET /api/tasks/:taskId/applications` | Approved organization | | `{ items: Applicant[] }` | |
+| `POST /api/applications/:id/accept` | Approved organization | | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN`, `TASK_FULL`, `TIME_CONFLICT` |
+| `POST /api/applications/:id/reject` | Approved organization | `{ reason? }` | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN` |
+| `POST /api/applications/:id/withdraw` | Volunteer | | `Application` | `INVALID_STATE`, `TASK_NOT_OPEN` |
 
-- الإجابات: كل سؤال إجباري له جواب. `YES_NO` قيمته `"yes"` أو `"no"`، و `CHOICE` قيمته أحد الخيارات.
-- القبول والرفض للطلب `PENDING` فقط. الانسحاب من `PENDING` أو `ACCEPTED` قبل بداية المهمة.
-- بعد `WITHDRAWN` أو `CANCELLED` يستطيع التقديم من جديد (إن كانت المهمة مفتوحة)، ويُعاد استعمال نفس الطلب بأجوبة جديدة.
-- **القبول يجب أن يكون داخل transaction** حتى لا يتجاوز العدد.
-- الطلب `PENDING` لمهمة بدأت يرجع `CANCELLED`.
-- `absent` تكون `true` إذا كان الطلب `ACCEPTED` وانتهت المهمة و `attendedAt` فارغ.
+- Answers: every required question needs one. `YES_NO` takes `"yes"` or `"no"`; `CHOICE` takes one of the options.
+- Accept and reject work only on a `PENDING` application. Withdrawing works from `PENDING` or `ACCEPTED`, before the task starts.
+- After `WITHDRAWN` or `CANCELLED` the volunteer can apply again (if the task is open); the same application is reused with new answers.
+- **Accepting must run inside a transaction** so seats are never exceeded.
+- A `PENDING` application on a task that has started is returned as `CANCELLED`.
+- `absent` is `true` when the application is `ACCEPTED`, the task has ended and `attendedAt` is empty.
 
-### 5.7 الحضور (`attendance`)
+### 5.7 Attendance (`attendance`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `GET /api/applications/:id/qr` | متطوع | | `{ qrToken, shortCode }` | `INVALID_STATE` |
-| `POST /api/tasks/:taskId/attendance` | جمعية معتمدة | `{ qrToken }` **أو** `{ shortCode }` | `AttendanceResult` | `INVALID_CODE`, `ALREADY_ATTENDED`, `OUTSIDE_SCAN_WINDOW` |
+| `GET /api/applications/:id/qr` | Volunteer | | `{ qrToken, shortCode }` | `INVALID_STATE` |
+| `POST /api/tasks/:taskId/attendance` | Approved organization | `{ qrToken }` **or** `{ shortCode }` | `AttendanceResult` | `INVALID_CODE`, `ALREADY_ATTENDED`, `OUTSIDE_SCAN_WINDOW` |
 
 ```ts
 AttendanceResult = { applicationId, volunteer: { id, name, photoUrl },
                      attendedAt, hours: number }
 ```
 
-- `qrToken` و `shortCode` يُنشآن عند القبول. رمز QR يحتوي نص `qrToken` فقط.
-- `shortCode` من 6 حروف وأرقام كبيرة.
-- المسح من 30 دقيقة قبل البداية حتى نهاية المهمة.
-- `hours` = مدة المهمة كاملة بالساعات (ساعة ونصف = `1.5`).
-- بعد التسجيل: تُفحص الشارات وتُمنح، ويُرسل إشعار.
+- `qrToken` and `shortCode` are created on acceptance. The QR image contains only the `qrToken` text.
+- `shortCode` is 6 uppercase letters and digits.
+- Scanning is allowed from 30 minutes before the start until the task ends.
+- `hours` is the full task duration in hours (an hour and a half = `1.5`).
+- After recording: check and award badges, and send a notification.
 
-### 5.8 الأدمن (`admin`)
+### 5.8 Admin (`admin`)
 
-| الطريقة والرابط | يرسل | يرجع | الحالة المطلوبة |
+| Method and path | Sends | Returns | Required status |
 |---|---|---|---|
 | `GET /api/admin/organizations?status=` | | `{ items: (Organization & { taskCount })[] }` | |
 | `POST /api/admin/organizations/:id/approve` | | `Organization` | `PENDING` |
@@ -304,46 +304,46 @@ AttendanceResult = { applicationId, volunteer: { id, name, photoUrl },
 | `POST /api/admin/tasks/:id/suspend` | `{ reason }` | `OrganizationTask` | `PUBLISHED` |
 | `POST /api/admin/tasks/:id/reactivate` | | `OrganizationTask` | `SUSPENDED` |
 
-- كلها للأدمن فقط. الحالة الخطأ ترجع `INVALID_STATE`.
-- إيقاف جمعية أو مهمة يحوّل الطلبات `PENDING` و `ACCEPTED` (بلا حضور، لمهام لم تنتهِ) إلى `CANCELLED`، ويرسل إشعارات. الحضور السابق لا يتأثر.
+- All are admin only. A wrong status returns `INVALID_STATE`.
+- Suspending an organization or task turns `PENDING` and `ACCEPTED` applications (without attendance, on tasks that have not ended) into `CANCELLED`, and sends notifications. Past attendance is not affected.
 
-### 5.9 الإشعارات (`notifications`)
+### 5.9 Notifications (`notifications`)
 
-| الطريقة والرابط | الصلاحية | يرجع |
+| Method and path | Access | Returns |
 |---|---|---|
-| `GET /api/notifications` | مسجّل | `{ items: Notification[], unreadCount }` |
-| `POST /api/notifications/:id/read` | مسجّل | `204` |
-| `POST /api/notifications/read-all` | مسجّل | `204` |
+| `GET /api/notifications` | Signed in | `{ items: Notification[], unreadCount }` |
+| `POST /api/notifications/:id/read` | Signed in | `204` |
+| `POST /api/notifications/read-all` | Signed in | `204` |
 
-آخر 50، الأحدث أولًا. الفرونت يعيد الطلب كل 30 ثانية.
+The latest 50, newest first. The frontend refetches every 30 seconds.
 
-| `type` | المستلم |
+| `type` | Recipient |
 |---|---|
-| `APPLICATION_RECEIVED`, `APPLICATION_WITHDRAWN` (انسحاب مقبول) | الجمعية |
-| `APPLICATION_ACCEPTED`, `APPLICATION_REJECTED`, `TASK_CANCELLED`, `ATTENDANCE_RECORDED`, `BADGE_AWARDED` | المتطوع |
-| `TASK_SUSPENDED` | الجمعية، ومن قدّم على المهمة |
-| `ORGANIZATION_APPROVED`, `ORGANIZATION_REJECTED`, `ORGANIZATION_SUSPENDED` | الجمعية |
-| `ORGANIZATION_PENDING` | الأدمن |
+| `APPLICATION_RECEIVED`, `APPLICATION_WITHDRAWN` (an accepted volunteer withdrew) | Organization |
+| `APPLICATION_ACCEPTED`, `APPLICATION_REJECTED`, `TASK_CANCELLED`, `ATTENDANCE_RECORDED`, `BADGE_AWARDED` | Volunteer |
+| `TASK_SUSPENDED` | Organization, and the task's applicants |
+| `ORGANIZATION_APPROVED`, `ORGANIZATION_REJECTED`, `ORGANIZATION_SUSPENDED` | Organization |
+| `ORGANIZATION_PENDING` | Admin |
 
-### 5.10 المساعدان الذكيان (`ai`)
+### 5.10 AI assistants (`ai`)
 
-| الطريقة والرابط | الصلاحية | يرسل | يرجع | أخطاء خاصة |
+| Method and path | Access | Sends | Returns | Specific errors |
 |---|---|---|---|---|
-| `POST /api/tasks/:taskId/ask` | متطوع | `{ question /* حتى 500 */ }` | `AskResponse` | `RATE_LIMITED` (10/ساعة), `AI_UNAVAILABLE` |
-| `GET /api/organizations/me/stats?period=30d\|all` | جمعية معتمدة | | `Stats` | |
-| `POST /api/organizations/me/stats/analysis?period=30d\|all` | جمعية معتمدة | | `Analysis` | `NOT_ENOUGH_DATA`, `RATE_LIMITED` (5/ساعة), `AI_UNAVAILABLE` |
+| `POST /api/tasks/:taskId/ask` | Volunteer | `{ question /* up to 500 */ }` | `AskResponse` | `RATE_LIMITED` (10/hour), `AI_UNAVAILABLE` |
+| `GET /api/organizations/me/stats?period=30d\|all` | Approved organization | | `Stats` | |
+| `POST /api/organizations/me/stats/analysis?period=30d\|all` | Approved organization | | `Analysis` | `NOT_ENOUGH_DATA`, `RATE_LIMITED` (5/hour), `AI_UNAVAILABLE` |
 
 ```ts
 AskResponse = { answered: boolean, answer: string,
-                contact: { phone, email } | null }   // عندما answered = false
+                contact: { phone, email } | null }   // set when answered = false
 
 Stats = {
   period, tasks, applications, accepted, rejected,
-  acceptanceRate: number | null,        // accepted / applications، من 0 إلى 1
+  acceptanceRate: number | null,        // accepted / applications, 0 to 1
   attended, absent,
   attendanceRate: number | null,        // attended / (attended + absent)
   totalHours,
-  byWeekday: { weekday /* 0 = الأحد */, applications }[],
+  byWeekday: { weekday /* 0 = Sunday */, applications }[],
   byHour: { hour /* 0-23 */, applications }[],
   taskBreakdown: { taskId, title, startsAt, seats,
                    applications, accepted, attended, absent }[]
@@ -352,26 +352,26 @@ Stats = {
 Analysis = { summary: string, recommendations: string[] /* 3 */ }
 ```
 
-- عند `AI_UNAVAILABLE` في `ask` يكون `details = { contact: { phone, email } }`.
-- الأرقام (`Stats`) رابط منفصل، فتظهر حتى لو تعطل Claude.
-- `NOT_ENOUGH_DATA`: لا يوجد أي طلب في الفترة.
-- الفترة `30d`: المهام التي بدأت خلال آخر 30 يومًا. أيام وساعات الإقبال حسب وقت بداية المهمة.
+- On `AI_UNAVAILABLE` from `ask`, `details = { contact: { phone, email } }`.
+- The numbers (`Stats`) have their own endpoint, so they show even when Claude fails.
+- `NOT_ENOUGH_DATA`: there are no applications in the period.
+- Period `30d`: tasks that started in the last 30 days. Busiest weekdays and hours are based on task start time.
 
 ---
 
-## 6. من أين تبدأ
+## 6. Where to start
 
-| مجلد الباك (`server/src/modules/`) | الأقسام | مجلد الفرونت (`client/src/features/`) |
+| Backend folder (`server/src/modules/`) | Sections | Frontend folder (`client/src/features/`) |
 |---|---|---|
 | `auth` | 5.1 | `auth` |
-| `volunteers`, `badges` | 5.2، 5.4 | `volunteer` |
-| `organizations` | 5.3، 5.4 | `organization` |
+| `volunteers`, `badges` | 5.2, 5.4 | `volunteer` |
+| `organizations` | 5.3, 5.4 | `organization` |
 | `tasks`, `applications`, `attendance` | 5.5 – 5.7 | `volunteer`, `organization` |
 | `admin` | 5.8 | `admin` |
 | `notifications` | 5.9 | `components` |
 | `ai` | 5.10 | `volunteer`, `organization` |
 
-**ابنوا هذا أولًا، لأن الكل يعتمد عليه:**
-1. تسجيل الدخول و middleware فحص التوكن والدور (`server/src/middleware/`).
-2. دالة طلبات في الفرونت تضيف التوكن وتقرأ شكل الخطأ (`client/src/lib/api.ts`).
-3. أول migration للقاعدة.
+**Build these first, because everything depends on them:**
+1. Sign-in, and the middleware that checks token and role (`server/src/middleware/`).
+2. A frontend request helper that adds the token and reads the error shape (`client/src/lib/api.ts`).
+3. The first database migration.
