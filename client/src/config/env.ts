@@ -2,11 +2,11 @@
  * Frontend configuration. Everything here is public (it ships to the browser).
  *
  * VITE_API_MODE
- *   "mock" (default) – requests are answered by the in-browser mock server in
- *                      src/mocks/. No backend needed. Used for the demo.
- *   "real"           – requests go to the Express backend (VITE_API_BASE_URL).
+ *   "real" (default) – requests go to the Express backend (VITE_API_BASE_URL).
+ *   "mock"           – requests are answered by the in-browser mock server in
+ *                      src/mocks/. No backend needed.
  */
-const mode = import.meta.env.VITE_API_MODE || 'mock'
+const mode = import.meta.env.VITE_API_MODE || 'real'
 
 export const env = {
   useMocks: mode !== 'real',

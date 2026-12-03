@@ -1,7 +1,12 @@
+import net from 'node:net'
 import { PrismaNeon } from '@prisma/adapter-neon'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client.ts'
 import { config } from './config.ts'
+
+// Node gives each address only a fraction of a second to connect before trying
+// the next one. On a slow network every attempt fails and queries return 500.
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000)
 
 let client: PrismaClient | undefined
 
