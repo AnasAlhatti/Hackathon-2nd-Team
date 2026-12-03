@@ -121,7 +121,9 @@ package.json               Commands for the whole project
   `server/src/middleware/errorHandler.ts`.
 - `shared` is imported as `@volunteer-hours/shared`.
 - Get the database client with `getDb()` from `server/src/lib/db.ts`.
-- Deployment structure on Render is not decided yet.
+- Deployment: one Render web service; the server serves `client/dist`. Build
+  command `npm install --include=dev && npm run build`, start command
+  `npm run start`.
 
 ### Platform rules
 
