@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "test": "node --import tsx --test test/*.test.ts",
     "test:local": "tsx test/local.ts",
-    "seed:admin": "tsx src/modules/auth/seed.ts"
+    "seed:admin": "tsx src/modules/auth/seed.ts",
+    "seed:demo": "tsx src/scripts/seed-demo.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",

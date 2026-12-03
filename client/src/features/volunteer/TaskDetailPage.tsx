@@ -29,6 +29,7 @@ import { isApiError } from '../../lib/api.ts'
 import { applicationApi } from '../../lib/endpoints.ts'
 import { durationHours, formatHours, formatLongDay, formatTimeRange, startsIn } from '../../lib/format.ts'
 import { useAction, useTask } from '../../lib/queries.ts'
+import { taskPhoto } from '../../lib/taskPhoto.ts'
 import { useAuth } from '../auth/AuthProvider.tsx'
 import { ApplyDialog } from './ApplyDialog.tsx'
 import { AskAssistant } from './AskAssistant.tsx'
@@ -115,6 +116,8 @@ function TaskDetailView({ task }: { task: TaskDetail }) {
               </div>
             </div>
           )}
+
+          <img src={taskPhoto(task)} alt="" className="aspect-[16/8] w-full rounded-card object-cover shadow-soft" />
 
           <dl className="grid gap-3 sm:grid-cols-3">
             <InfoTile icon={<CalendarDays className="size-5" />} label="Date" value={formatLongDay(task.startsAt)} />

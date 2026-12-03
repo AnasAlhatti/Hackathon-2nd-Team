@@ -14,8 +14,12 @@ function storage() {
   return { client, bucket }
 }
 
+// Small images stored inline in the database need no object storage.
+const isInline = (key: string) => key.startsWith('data:')
+
 export async function signedUrl(key: string | null): Promise<string | null> {
   if (!key) return null
+  if (isInline(key)) return key
   const { client, bucket } = storage()
   return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 900 })
 }
@@ -27,7 +31,7 @@ export async function putFile(key: string, file: Express.Multer.File) {
 }
 
 export async function discardFile(key: string | null) {
-  if (!key) return
+  if (!key || isInline(key)) return
   const { client, bucket } = storage()
   // A cleanup failure must not undo a successful profile update.
   try {

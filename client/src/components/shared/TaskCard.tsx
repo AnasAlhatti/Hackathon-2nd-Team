@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { cn } from '../../lib/cn.ts'
 import { durationHours, formatHours, formatRelativeDay, formatTimeRange } from '../../lib/format.ts'
 import { formatDistance } from '../../lib/geo.ts'
+import { taskPhoto } from '../../lib/taskPhoto.ts'
 import { Avatar } from '../ui/Misc.tsx'
 import { CategoryIcon, CategoryPill } from './meta.tsx'
 
@@ -58,6 +59,7 @@ export function TaskCard({ task, distanceKm, active, onHover, className }: TaskC
         className,
       )}
     >
+      <img src={taskPhoto(task)} alt="" loading="lazy" className="-mx-5 -mt-5 h-40 w-[calc(100%+2.5rem)] max-w-none rounded-t-card object-cover" />
       <div className="flex items-start justify-between gap-3">
         <CategoryIcon category={task.category} />
         <CategoryPill category={task.category} />
