@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { initials } from '../../lib/format.ts'
+import { CountUp, Words } from './Motion.tsx'
 
 export type PillTone = 'green' | 'sage' | 'coral' | 'amber' | 'red' | 'gray' | 'dark'
 
@@ -49,7 +50,7 @@ export function ProgressBar({ value, max, className, tone = 'green' }: { value: 
   return (
     <div className={cn('h-2 overflow-hidden rounded-full bg-sage-100', className)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
       <div
-        className={cn('h-full rounded-full transition-[width] duration-700 ease-out-soft', tone === 'green' ? 'bg-gradient-to-r from-leaf-500 to-forest-600' : 'bg-coral-500')}
+        className={cn('h-full origin-left animate-grow-x rounded-full transition-[width] duration-700 ease-out-soft', tone === 'green' ? 'bg-gradient-to-r from-leaf-500 to-forest-600' : 'bg-coral-500')}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -112,8 +113,8 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 rounded-card border p-5',
-        tone === 'dark' ? 'border-forest-700 bg-forest-800 text-white' : 'border-line bg-white shadow-soft',
+        'group flex flex-col gap-3 rounded-card border p-5 transition duration-300 ease-out-soft hover:-translate-y-1',
+        tone === 'dark' ? 'border-forest-700 bg-forest-800 text-white hover:shadow-float' : 'border-line bg-white shadow-soft hover:shadow-lift',
         className,
       )}
     >
@@ -122,7 +123,7 @@ export function StatCard({
         {icon && (
           <span
             className={cn(
-              'flex size-9 items-center justify-center rounded-xl',
+              'flex size-9 items-center justify-center rounded-xl transition duration-300 ease-out-soft group-hover:scale-110 group-hover:-rotate-8',
               tone === 'coral' ? 'bg-coral-100 text-coral-700' : tone === 'dark' ? 'bg-white/10 text-coral-400' : 'bg-sage-100 text-forest-700',
             )}
           >
@@ -130,7 +131,9 @@ export function StatCard({
           </span>
         )}
       </div>
-      <p className="font-display text-3xl font-bold tracking-tight">{value}</p>
+      <p className="font-display text-3xl font-bold tracking-tight">
+        <CountUp value={value} />
+      </p>
       {hint && <p className={cn('text-[13px]', tone === 'dark' ? 'text-sage-300' : 'text-muted')}>{hint}</p>}
     </div>
   )
@@ -141,7 +144,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
     <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <div className="mb-2">{eyebrow}</div>}
-        <h1 className="text-2xl font-bold text-ink sm:text-[28px]">{title}</h1>
+        <h1 className="text-2xl font-bold text-ink sm:text-[28px]">
+          <Words text={title} step={0.06} />
+        </h1>
         {description && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}

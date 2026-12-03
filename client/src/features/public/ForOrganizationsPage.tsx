@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react'
 import photoElderly from '../../assets/brand/photo-elderly.webp'
 import { ButtonLink } from '../../components/ui/Button.tsx'
+import { Words } from '../../components/ui/Motion.tsx'
 import { ORG_BENEFITS } from './content.ts'
 import { AnalysisPreview, OrgDashboardPreview, QrPreview } from './Previews.tsx'
 
@@ -12,7 +13,7 @@ export default function ForOrganizationsPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-900 via-forest-900/90 to-forest-900/40" />
         <div className="wrap py-20 lg:py-28">
           <p className="text-sm font-bold tracking-[0.14em] text-coral-400 uppercase">For organizations</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold sm:text-6xl">Find helping hands for your next task</h1>
+          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold sm:text-6xl"><Words text="Find helping hands for your next task" step={0.07} /></h1>
           <p className="mt-5 max-w-xl text-lg text-sage-100">
             Publish short volunteering tasks, choose who joins, confirm attendance with a QR scan and see what works, all from one workspace.
           </p>
@@ -30,10 +31,10 @@ export default function ForOrganizationsPage() {
       <section className="py-20" aria-labelledby="benefits">
         <div className="wrap grid items-center gap-14 lg:grid-cols-2">
           <div>
-            <h2 id="benefits" className="text-3xl font-bold text-ink sm:text-4xl">
+            <h2 id="benefits" data-reveal className="text-3xl font-bold text-ink sm:text-4xl">
               Everything to run small tasks well
             </h2>
-            <ul className="mt-8 grid gap-6">
+            <ul className="stagger mt-8 grid gap-6">
               {ORG_BENEFITS.map((b) => (
                 <li key={b.title} className="flex gap-4">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sage-100 text-forest-700">
@@ -54,10 +55,10 @@ export default function ForOrganizationsPage() {
       <section className="bg-white py-20" aria-labelledby="rules">
         <div className="wrap grid gap-10 lg:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <h2 id="rules" className="text-3xl font-bold text-ink">
+            <h2 id="rules" data-reveal className="text-3xl font-bold text-ink">
               Clear rules that protect your time
             </h2>
-            <ul className="mt-6 grid gap-3 text-ink/85">
+            <ul className="stagger mt-6 grid gap-3 text-ink/85">
               {[
                 'You accept every volunteer yourself. Nothing is automatic.',
                 'Seats never overbook, and volunteers with a clashing task are flagged.',

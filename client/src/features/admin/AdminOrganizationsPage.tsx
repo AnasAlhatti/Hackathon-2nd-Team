@@ -68,7 +68,7 @@ export default function AdminOrganizationsPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={<Building2 className="size-6" />} title={term ? 'No organizations match your search' : tab === 'PENDING' ? 'No organizations waiting for review' : `No ${LABELS[tab].toLowerCase()} organizations`} body={tab === 'PENDING' && !term ? 'You will get a notification when a new organization registers.' : undefined} />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="stagger grid gap-3">
           {items.map((o) => (
             <li key={o.id} className="rounded-card border border-line bg-white p-5 shadow-soft">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start">

@@ -71,7 +71,7 @@ export default function AdminTasksPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={<ClipboardList className="size-6" />} title={term ? 'No tasks match your search' : 'No tasks here'} />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="stagger grid gap-3">
           {items.map((t) => (
             <li key={t.id} className="flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-soft sm:p-5 lg:flex-row lg:items-center">
               <CategoryIcon category={t.category} />

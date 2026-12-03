@@ -74,7 +74,7 @@ export default function OrgTasksPage() {
           action={tab === 'active' && !q ? <ButtonLink to="/org/tasks/new" size="sm">Create a task</ButtonLink> : undefined}
         />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="stagger grid gap-3">
           {items.map((t) => (
             <li key={t.id} className="group relative flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-soft transition hover:shadow-lift sm:flex-row sm:items-center sm:p-5">
               <CategoryIcon category={t.category} />

@@ -26,6 +26,7 @@ import { CATEGORIES } from '../../components/shared/meta.tsx'
 import { TaskCard, TaskCardSkeleton } from '../../components/shared/TaskCard.tsx'
 import { ButtonLink } from '../../components/ui/Button.tsx'
 import { Chip } from '../../components/ui/Chip.tsx'
+import { Words } from '../../components/ui/Motion.tsx'
 import { EmptyState, ErrorState } from '../../components/ui/States.tsx'
 import { cn } from '../../lib/cn.ts'
 import { formatRelativeDay, formatTimeRange } from '../../lib/format.ts'
@@ -61,7 +62,7 @@ function Hero() {
       <img
         src={photoFood}
         alt="LIVO volunteers handing out food boxes to neighbours"
-        className="absolute inset-y-0 end-0 -z-10 h-full w-full object-cover object-[70%_center] lg:w-[64%]"
+        className="absolute inset-y-0 end-0 -z-10 h-full w-full animate-hero-zoom object-cover object-[70%_center] lg:w-[64%]"
         fetchPriority="high"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/90 via-forest-900/60 to-forest-900/20 lg:hidden" />
@@ -75,23 +76,38 @@ function Hero() {
         <path d="M0 0 H640 C 520 180, 520 300, 600 430 C 690 580, 640 720, 560 800 H0 Z" fill="url(#hero-panel)" />
         <path d="M640 0 C 520 180, 520 300, 600 430 C 690 580, 640 720, 560 800" fill="none" stroke="#43866d" strokeOpacity="0.55" strokeWidth="3" />
       </svg>
-      <div className="pointer-events-none absolute -start-24 -top-24 -z-10 size-80 rounded-full bg-leaf-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -start-24 -top-24 -z-10 size-80 animate-drift rounded-full bg-leaf-500/25 blur-3xl" />
+      <div className="pointer-events-none absolute end-[12%] bottom-[8%] -z-10 size-72 animate-drift rounded-full bg-coral-500/15 blur-3xl [animation-delay:-7s]" />
 
       <div className="wrap grid min-h-[calc(100svh-72px)] items-center gap-10 py-14 lg:min-h-[640px] lg:grid-cols-[1.05fr_1fr] lg:py-20">
-        <div className="max-w-xl animate-rise text-white">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium backdrop-blur">
-            <Heart className="size-4 fill-coral-400 text-coral-400" /> Volunteer in your free time
+        <div className="max-w-xl text-white">
+          <span className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium backdrop-blur">
+            <Heart className="size-4 animate-[pulse-heart_1.6s_ease-in-out_1s_3] fill-coral-400 text-coral-400" /> Volunteer in your free time
           </span>
           <h1 id="hero-title" className="mt-6 font-display text-[44px] leading-[1.02] font-extrabold tracking-tight sm:text-6xl lg:text-[68px]">
-            Small actions.
+            <Words text="Small actions." delay={0.2} step={0.12} />
             <br />
-            <span className="text-coral-400">Big impact.</span>
+            <span className="relative inline-block text-coral-400">
+              <Words text="Big impact." delay={0.5} step={0.12} />
+              <svg className="pointer-events-none absolute inset-x-0 -bottom-2 h-3 w-full overflow-visible" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M3 8 C 60 2, 140 2, 200 6 S 280 10, 297 4"
+                  pathLength={1}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray="1"
+                  className="animate-draw [animation-delay:1.05s]"
+                />
+              </svg>
+            </span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-sage-100">
+          <p className="mt-6 max-w-lg animate-[rise_0.8s_0.85s_both_var(--ease-out-soft)] text-lg leading-relaxed text-sage-100">
             Turn your free time into meaningful change. Discover short volunteering tasks from approved organizations that fit your schedule, your
             neighbourhood and what you care about.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex animate-[rise_0.8s_1s_both_var(--ease-out-soft)] flex-col gap-3 sm:flex-row">
             <ButtonLink to="/explore" variant="light" size="lg" icon={null}>
               Find My Opportunity <ArrowRight className="size-5" />
             </ButtonLink>
@@ -103,6 +119,7 @@ function Hero() {
 
         <div className="relative hidden h-full min-h-[420px] lg:block">
           <div className="absolute end-0 top-[14%] animate-[rise_0.9s_0.25s_both_var(--ease-out-soft)]">
+            <div className="animate-float [animation-delay:1.2s]">
             {next ? (
               <Link
                 to={`/tasks/${next.id}`}
@@ -138,18 +155,21 @@ function Hero() {
             ) : (
               <FloatingTaskSkeleton />
             )}
+            </div>
           </div>
-          <div className="absolute start-[8%] bottom-[10%] animate-[rise_0.9s_0.45s_both_var(--ease-out-soft)] rounded-2xl border border-white/60 bg-white/92 px-4 py-3 shadow-float backdrop-blur-xl">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <QrCode className="size-5 text-forest-600" /> Hours verified by QR check-in
-            </p>
+          <div className="absolute start-[8%] bottom-[10%] animate-[rise_0.9s_0.45s_both_var(--ease-out-soft)]">
+            <div className="animate-float rounded-2xl border border-white/60 bg-white/92 px-4 py-3 shadow-float backdrop-blur-xl [animation-delay:2.6s]">
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <QrCode className="size-5 text-forest-600" /> Hours verified by QR check-in
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Facts strip: what the platform guarantees (no invented user counts) */}
       <div className="wrap relative pb-8 lg:-mt-6">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/10 text-white backdrop-blur-md lg:grid-cols-4">
+        <ul className="stagger grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/10 text-white backdrop-blur-md lg:grid-cols-4">
           {[
             [Clock3, 'Tasks of 1 to 2 hours', 'Fit volunteering into a free afternoon'],
             [ShieldCheck, 'Approved organizations', 'Every organization is reviewed first'],
@@ -195,19 +215,19 @@ function TimeMatch() {
     <section className="py-20 sm:py-24" aria-labelledby="time-title">
       <div className="wrap">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl" data-reveal>
             <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">Find your fit</p>
             <h2 id="time-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
-              How much time can you give today?
+              <Words text="How much time can you give today?" trigger="reveal" step={0.06} />
             </h2>
             <p className="mt-4 text-lg text-muted">Pick the time you have. We show upcoming tasks from approved organizations that fit inside it.</p>
           </div>
-          <Link to={exploreLink} className="group inline-flex items-center gap-2 font-semibold text-forest-700">
+          <Link to={exploreLink} data-reveal data-reveal-delay="1" className="group inline-flex items-center gap-2 font-semibold text-forest-700">
             View all opportunities <ArrowRight className="size-4 transition group-hover:translate-x-1" />
           </Link>
         </div>
 
-        <div className="mt-10 rounded-panel border border-line bg-white p-4 shadow-soft sm:p-6">
+        <div data-reveal data-reveal-delay="1" className="mt-10 rounded-panel border border-line bg-white p-4 shadow-soft sm:p-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label="Time available">
               {TIME_OPTIONS.map((o) => (
@@ -233,13 +253,13 @@ function TimeMatch() {
           {error ? (
             <ErrorState error={error} onRetry={() => void refetch()} />
           ) : isLoading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }, (_, i) => (
                 <TaskCardSkeleton key={i} />
               ))}
             </div>
           ) : results.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((t) => (
                 <TaskCard key={t.id} task={t} />
               ))}
@@ -268,9 +288,9 @@ function HowItWorks() {
   return (
     <section id="how-it-works" className="bg-white py-20 sm:py-24" aria-labelledby="how-title">
       <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-        <div className="relative">
+        <div className="relative" data-reveal="left">
           <img src={photoEnvironment} alt="Volunteers planting olive trees in a park" className="aspect-[4/3] w-full rounded-panel object-cover" loading="lazy" />
-          <div className="absolute -bottom-6 start-6 flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-lift sm:start-8">
+          <div className="absolute -bottom-6 start-6 flex animate-float items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-lift sm:start-8">
             <span className="flex size-11 items-center justify-center rounded-xl bg-coral-100 text-coral-700">
               <Clock3 className="size-5" />
             </span>
@@ -281,13 +301,15 @@ function HowItWorks() {
           </div>
         </div>
         <div>
-          <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">How LIVO works</p>
-          <h2 id="how-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
-            From free hour to verified impact
-          </h2>
-          <p className="mt-4 text-lg text-muted">A simple journey from finding a task to seeing your contribution count.</p>
-          <ol className="relative mt-10 grid gap-7">
-            <span className="absolute top-6 bottom-6 start-6 w-px bg-gradient-to-b from-sage-300 via-sage-300 to-coral-400" aria-hidden="true" />
+          <div data-reveal>
+            <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">How LIVO works</p>
+            <h2 id="how-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
+              <Words text="From free hour to verified impact" trigger="reveal" step={0.06} />
+            </h2>
+            <p className="mt-4 text-lg text-muted">A simple journey from finding a task to seeing your contribution count.</p>
+          </div>
+          <ol className="stagger relative mt-10 grid gap-7">
+            <span className="reveal-line absolute top-6 bottom-6 start-6 w-px bg-gradient-to-b from-sage-300 via-sage-300 to-coral-400" aria-hidden="true" />
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative flex gap-5">
                 <span className={cn('relative z-10 flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-soft', i === 3 ? 'bg-coral-500 text-forest-950' : 'bg-forest-700 text-white')}>
@@ -315,17 +337,20 @@ function SmartFeatures() {
   return (
     <section className="py-20 sm:py-24" aria-labelledby="smart-title">
       <div className="wrap">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl" data-reveal>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-3 py-1 text-xs font-bold text-white">
-            <Sparkles className="size-3.5 text-coral-400" /> AI-powered
+            <Sparkles className="size-3.5 animate-[pulse-heart_1.6s_ease-in-out_infinite] text-coral-400" /> AI-powered
           </span>
           <h2 id="smart-title" className="mt-4 text-4xl font-bold text-ink sm:text-5xl">
-            Smarter volunteering. <span className="text-forest-500">Greater impact.</span>
+            <Words text="Smarter volunteering." trigger="reveal" step={0.07} />{' '}
+            <span className="text-forest-500">
+              <Words text="Greater impact." trigger="reveal" delay={0.2} step={0.07} />
+            </span>
           </h2>
           <p className="mt-4 text-lg text-muted">Helpful tools for both sides, built to answer from real data and never to guess.</p>
         </div>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-6 lg:grid-rows-[auto_auto]">
+        <div className="stagger mt-12 grid gap-5 lg:grid-cols-6 lg:grid-rows-[auto_auto]">
           <article className="group flex flex-col gap-6 rounded-panel border border-line bg-white p-6 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift sm:p-8 lg:col-span-3 lg:row-span-2">
             <div>
               <span className="flex size-11 items-center justify-center rounded-xl bg-forest-700 text-coral-400">
@@ -389,17 +414,17 @@ function ImpactBand() {
       <img src={photoElderly} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-25" loading="lazy" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-950 via-forest-900/95 to-forest-900/70" />
       <div className="wrap grid items-center gap-12 lg:grid-cols-2">
-        <div>
+        <div data-reveal="left">
           <p className="text-sm font-bold tracking-[0.14em] text-coral-400 uppercase">Your impact matters</p>
           <h2 id="impact-title" className="mt-3 text-4xl font-bold sm:text-5xl">
-            Every hour counted. <br className="hidden sm:block" />
-            Every hour verified.
+            <Words text="Every hour counted." trigger="reveal" step={0.08} /> <br className="hidden sm:block" />
+            <Words text="Every hour verified." trigger="reveal" delay={0.3} step={0.08} />
           </h2>
           <p className="mt-5 max-w-lg text-lg text-sage-200">
             Volunteer with any organization on LIVO and your hours land in one profile. They are added only after the organization scans your QR code
             on site, so your record is something you can trust and share.
           </p>
-          <ul className="mt-8 grid gap-3 text-sage-100 sm:grid-cols-2">
+          <ul className="stagger mt-8 grid gap-3 text-sage-100 sm:grid-cols-2">
             {['Verified hours across organizations', 'Badges for milestones you reach', 'A history of every task you attended', 'Progress toward your next badge'].map((t) => (
               <li key={t} className="flex items-center gap-2.5">
                 <BadgeCheck className="size-5 shrink-0 text-coral-400" />
@@ -411,7 +436,9 @@ function ImpactBand() {
             Start Volunteering <ArrowRight className="size-5" />
           </ButtonLink>
         </div>
-        <ImpactPreview className="lg:ms-auto lg:max-w-md" />
+        <div data-reveal="right" data-reveal-delay="1" className="lg:ms-auto lg:w-full lg:max-w-md">
+          <ImpactPreview />
+        </div>
       </div>
     </section>
   )
@@ -424,14 +451,16 @@ function ForOrganizations() {
     <section id="organizations" className="bg-white py-20 sm:py-24" aria-labelledby="orgs-title">
       <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">For organizations</p>
-          <h2 id="orgs-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
-            Small tasks get done when the right people see them
-          </h2>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+          <div data-reveal>
+            <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">For organizations</p>
+            <h2 id="orgs-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
+              <Words text="Small tasks get done when the right people see them" trigger="reveal" step={0.05} />
+            </h2>
+          </div>
+          <ul className="stagger mt-10 grid gap-6 sm:grid-cols-2">
             {ORG_BENEFITS.map((b) => (
-              <li key={b.title}>
-                <span className="flex size-11 items-center justify-center rounded-xl bg-sage-100 text-forest-700">
+              <li key={b.title} className="group">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-sage-100 text-forest-700 transition duration-300 ease-out-soft group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-forest-700 group-hover:text-white">
                   <b.icon className="size-5" />
                 </span>
                 <p className="mt-3 font-display text-lg font-bold text-ink">{b.title}</p>
@@ -448,7 +477,9 @@ function ForOrganizations() {
             </ButtonLink>
           </div>
         </div>
-        <OrgDashboardPreview />
+        <div data-reveal="right" data-reveal-delay="1">
+          <OrgDashboardPreview />
+        </div>
       </div>
     </section>
   )
@@ -467,16 +498,16 @@ function Trust() {
   return (
     <section className="py-20 sm:py-24" aria-labelledby="trust-title">
       <div className="wrap">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center" data-reveal>
           <p className="text-sm font-bold tracking-[0.14em] text-coral-600 uppercase">Trust & verification</p>
           <h2 id="trust-title" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
-            Built on trust, from sign-up to check-in
+            <Words text="Built on trust, from sign-up to check-in" trigger="reveal" step={0.06} />
           </h2>
         </div>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {items.map((it) => (
-            <div key={it.title} className="rounded-card border border-line bg-white p-5 shadow-soft">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-forest-700 text-white">
+            <div key={it.title} className="group rounded-card border border-line bg-white p-5 shadow-soft transition duration-300 ease-out-soft hover:-translate-y-1.5 hover:border-sage-300 hover:shadow-lift">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-forest-700 text-white transition duration-300 ease-out-soft group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-coral-500 group-hover:text-forest-950">
                 <it.icon className="size-5" />
               </span>
               <p className="mt-4 font-display font-bold text-ink">{it.title}</p>
@@ -495,11 +526,12 @@ function FinalCta() {
   return (
     <section className="pb-20 sm:pb-24" aria-labelledby="cta-title">
       <div className="wrap">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-forest-800 px-6 py-16 text-center text-white sm:px-12 sm:py-20">
+        <div data-reveal="zoom" className="relative isolate overflow-hidden rounded-[2rem] bg-forest-800 px-6 py-16 text-center text-white sm:px-12 sm:py-20">
           <img src={photoEducation} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-30" loading="lazy" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-b from-forest-900/70 to-forest-900/95" />
+          <div className="pointer-events-none absolute -top-20 -end-20 -z-10 size-72 animate-drift rounded-full bg-coral-500/20 blur-3xl" />
           <h2 id="cta-title" className="mx-auto max-w-3xl text-4xl font-bold sm:text-5xl">
-            Together, we create a better tomorrow.
+            <Words text="Together, we create a better tomorrow." trigger="reveal" delay={0.2} step={0.07} />
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-sage-100">Your time matters. Give what you can, when you can.</p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">

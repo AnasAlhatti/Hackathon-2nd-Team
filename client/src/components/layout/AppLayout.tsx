@@ -158,7 +158,10 @@ export function AppLayout() {
           </div>
         </header>
         <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
-          <Outlet />
+          {/* Keyed by path, so each page fades in when you move to it. */}
+          <div key={location.pathname} className="page-in">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

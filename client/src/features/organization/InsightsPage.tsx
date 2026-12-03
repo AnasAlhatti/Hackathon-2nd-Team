@@ -35,7 +35,7 @@ export default function InsightsPage() {
       {error ? (
         <ErrorState error={error} onRetry={() => void refetch()} />
       ) : isLoading || !data ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-32 rounded-card" />
           ))}
@@ -50,7 +50,7 @@ export default function InsightsPage() {
 function StatsView({ stats, period }: { stats: Stats; period: StatsPeriod }) {
   return (
     <div className="grid gap-6">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Applications" value={stats.applications} icon={<Inbox className="size-5" />} hint={`Across ${stats.tasks} ${stats.tasks === 1 ? 'task' : 'tasks'}`} />
         <StatCard label="Acceptance rate" value={formatPercent(stats.acceptanceRate)} icon={<UserCheck className="size-5" />} hint={`${stats.accepted} accepted · ${stats.rejected} declined`} />
         <StatCard label="Attendance rate" value={formatPercent(stats.attendanceRate)} icon={<CalendarCheck2 className="size-5" />} tone="coral" hint={`${stats.attended} attended · ${stats.absent} absent`} />
@@ -114,7 +114,7 @@ function Funnel({ stats }: { stats: Stats }) {
             <span className="font-bold text-ink">{s.value}</span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-sage-100">
-            <div className={cn('h-full rounded-full', i === 3 ? 'bg-coral-400' : 'bg-gradient-to-r from-leaf-500 to-forest-600')} style={{ width: `${(s.value / max) * 100}%` }} />
+            <div className={cn('h-full origin-left animate-grow-x rounded-full', i === 3 ? 'bg-coral-400' : 'bg-gradient-to-r from-leaf-500 to-forest-600')} style={{ width: `${(s.value / max) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -134,7 +134,7 @@ function Bars({ data, compact }: { data: { label: string; full: string; value: n
             <div key={d.full} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" role="listitem" aria-label={`${d.full}: ${d.value} applications`}>
               <span className={cn('text-xs font-semibold opacity-0 transition group-hover:opacity-100', peak ? 'text-coral-700 opacity-100' : 'text-muted')}>{d.value}</span>
               <div
-                className={cn('w-full rounded-t-lg transition-[height] duration-700 ease-out-soft', peak ? 'bg-coral-500' : d.value ? 'bg-forest-600/80 group-hover:bg-forest-600' : 'bg-sage-100')}
+                className={cn('w-full origin-bottom animate-grow-y rounded-t-lg transition-[height] duration-700 ease-out-soft', peak ? 'bg-coral-500' : d.value ? 'bg-forest-600/80 group-hover:bg-forest-600' : 'bg-sage-100')}
                 style={{ height: `${Math.max(4, (d.value / max) * 100)}%` }}
               />
             </div>
@@ -238,7 +238,7 @@ function AnalysisCard({ period }: { period: StatsPeriod }) {
         {!analyze.isPending && analyze.data && (
           <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.2fr]">
             <p className="text-[15px] leading-relaxed text-sage-50">{analyze.data.summary}</p>
-            <ol className="grid gap-3">
+            <ol className="stagger grid gap-3">
               {analyze.data.recommendations.map((r, i) => (
                 <li key={i} className="flex gap-3 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-coral-500 text-sm font-bold text-forest-950">{i + 1}</span>

@@ -7,13 +7,13 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'coral' | 'dange
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-200 ease-out-soft hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-200 ease-out-soft hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-forest-700 text-white shadow-[0_8px_20px_-10px_rgb(23_72_61/0.7)] hover:bg-forest-600',
+  primary: 'btn-shine bg-forest-700 text-white shadow-[0_8px_20px_-10px_rgb(23_72_61/0.7)] hover:bg-forest-600 hover:shadow-[0_14px_28px_-12px_rgb(23_72_61/0.75)]',
   secondary: 'border border-line bg-white text-ink hover:border-sage-300 hover:bg-sage-50',
   ghost: 'text-forest-700 hover:bg-sage-100',
-  coral: 'bg-coral-500 text-forest-950 shadow-[0_8px_20px_-10px_rgb(240_143_101/0.9)] hover:bg-coral-400',
+  coral: 'btn-shine bg-coral-500 text-forest-950 shadow-[0_8px_20px_-10px_rgb(240_143_101/0.9)] hover:bg-coral-400 hover:shadow-[0_14px_28px_-12px_rgb(240_143_101/0.95)]',
   danger: 'bg-[#b42318] text-white hover:bg-[#9a1d14]',
   light: 'bg-white text-forest-800 hover:bg-cream',
   'outline-light': 'border border-white/50 text-white hover:border-white hover:bg-white/10',

@@ -208,11 +208,15 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
 }
 
 export function PublicLayout() {
+  const { pathname } = useLocation()
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* Keyed by path, so each page fades in when you move to it. */}
+        <div key={pathname} className="page-in">
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </div>
