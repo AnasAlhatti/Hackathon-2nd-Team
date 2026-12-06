@@ -4,7 +4,7 @@ Manual end-to-end testing of the LIVO web app, done before the hackathon demo to
 
 **Tested by:** Taha Adnan ([@t2ha4d](https://github.com/t2ha4d))
 **Date:** December 2026
-**Browser:** _add the browser you used_
+**Browser:** Google Chrome
 
 Checked items were tested and worked as expected.
 
@@ -44,8 +44,7 @@ Checked items were tested and worked as expected.
 - [x] Navigation links go to the right pages
 - [x] Pages look correct on a narrow mobile screen
 
+
 ## Issues found
 
-| # | Page | Problem | Status |
-|---|------|---------|--------|
-| 0 |      |         |        |
+No blocking issues were found.
